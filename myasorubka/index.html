@@ -437,7 +437,7 @@ body.touch #wAmmo{font-size:26px}
   <h1 style="font-size:clamp(34px,8vw,64px)">Настройки</h1>
   <div class="row"><span class="lbl">УЛЬТРА</span><div class="chips" id="ultraChips"><button class="chip" data-v="0">Выкл</button><button class="chip" data-v="1">ULTRA · до 888%</button></div></div>
   <div class="row"><span class="lbl">Оригинальные звуки</span><div class="chips" id="origChips"><button class="chip" data-v="1">Вкл</button><button class="chip" data-v="0">Выкл</button></div></div>
-  <div class="row"><span class="lbl">⚡ Ультра-оптимизация</span><div class="chips" id="ultraChips"><button class="chip" data-v="1">Вкл</button><button class="chip" data-v="0">Выкл</button></div></div>
+  <div class="row"><span class="lbl">⚡ Оптимизация</span><div class="chips" id="optChips"><button class="chip" data-v="0">Выкл</button><button class="chip" data-v="1">Вкл</button><button class="chip" data-v="2">МАКС · слабые телефоны</button></div></div>
   <div class="row"><span class="lbl">⛶ Авто-полный экран</span><div class="chips" id="fsChips"><button class="chip" data-v="1">Вкл</button><button class="chip" data-v="0">Выкл</button></div></div>
   <p class="mapdesc">Записанные звуки: «Gotta get a grip» и смех воскресителя. Выключено — синтезированные.</p>
     <div class="row"><span class="lbl">Кровь</span>
@@ -450,6 +450,7 @@ body.touch #wAmmo{font-size:26px}
     <div class="row"><span class="lbl">Графика</span>
       <div class="chips" id="qualChips">
         <button class="chip" data-v="high">Высокая · тени</button>
+        <button class="chip" data-v="ultra">Ультра ✨</button>
         <button class="chip" data-v="low">Быстрая</button>
       </div>
     </div>
@@ -4439,7 +4440,7 @@ function signCanvas(lines, w, h, color) {
 
 const TEX = {};
 function buildTextures() {
-  const hq = settings.quality === 'high';
+  const hq = (settings.quality === 'high' || settings.quality === 'ultra');
   const fc = concreteCanvas(hq ? 1024 : 512, [104, 101, 96], true);
   TEX.floor = toTex(fc, { repeat: 8 });
   TEX.floorRough = toTex(fc, { repeat: 8, srgb: false });
@@ -4708,8 +4709,8 @@ const muzzleLight = new THREE.PointLight(0xffb060, 0, 12, 2); scene.add(muzzleLi
 const boomLight = new THREE.PointLight(0xff9040, 0, 30, 2); scene.add(boomLight);
 const flashlight = new THREE.SpotLight(0xfff2de, 0, 32, 0.42, 0.55, 1.4); camera.add(flashlight); flashlight.position.set(0.15, -0.1, 0); const flTarget = new THREE.Object3D(); flTarget.position.set(0, 0, -5); camera.add(flTarget); flashlight.target = flTarget;
 function applyQuality() {
-  const hq = settings.quality === 'high';
-  sun.castShadow = hq && !settings.ultra; renderer.shadowMap.enabled = !settings.ultra; sun.shadow.mapSize.set(2048, 2048);
+  const hq = (settings.quality === 'high' || settings.quality === 'ultra');
+  sun.castShadow = hq && !settings.opt; renderer.shadowMap.enabled = !settings.opt; sun.shadow.mapSize.set(2048, 2048);
   if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
   resize();
 }
@@ -5152,7 +5153,7 @@ function shatterGlass(G, p, dir) {
   for (const L of [...bloodLayers, holeLayer, dripLayer]) L.hideIn(G.ob.min, G.ob.max);
   const c = G.m.position, sx = G.ob.max.x - G.ob.min.x, sy = G.ob.max.y - G.ob.min.y, sz = G.ob.max.z - G.ob.min.z;
   G.ob.min.y = G.ob.max.y = 999; targetsDirty = true;
-  const n = settings.quality === 'high' ? 22 : 12;
+  const n = (settings.quality === 'high' || settings.quality === 'ultra') ? 22 : 12;
   for (let i = 0; i < n; i++) { _a.set(c.x + rand(-0.5, 0.5) * sx, c.y + rand(-0.5, 0.5) * sy, c.z + rand(-0.5, 0.5) * sz); _b.copy(dir).multiplyScalar(rand(1, 4.5)).add(randUnit(_c).multiplyScalar(1.2)); spawnGib(_a, _b, rand(0.05, 0.14), shardMat, 'glass'); }
   for (let i = 0; i < 6; i++) spawnSprite(TEX.soft, _a.set(c.x + rand(-0.5, 0.5) * sx, c.y + rand(-0.4, 0.4) * sy, c.z + rand(-0.5, 0.5) * sz), { color: 0xd8f0ff, size: rand(0.2, 0.5), grow: 1, life: 0.35, additive: true, opacity: 0.6 });
   sparks(p, 14, dir, 3); Sound.glass(dv(p) * 1.4);
@@ -5453,19 +5454,19 @@ class DecalLayer {
   hideIn(min, max) { const a = this.mesh.instanceMatrix.array; let ch = false; for (let i = 0; i < this.mesh.count; i++) { const o = i * 16, x = a[o + 12], y = a[o + 13], z = a[o + 14]; if (x > min.x - 0.07 && x < max.x + 0.07 && y > min.y - 0.07 && y < max.y + 0.07 && z > min.z - 0.07 && z < max.z + 0.07) { a.fill(0, o, o + 15); a[o + 15] = 1; ch = true; } } if (ch) this.mesh.instanceMatrix.needsUpdate = true; }
 }
 const decalMat = (map, rough, opts = {}) => std(Object.assign({ map, transparent: true, depthWrite: false, alphaTest: 0.02, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, roughness: rough, metalness: 0, envMapIntensity: 0.9 }, opts));
-const DCAP = settings.quality === 'high' ? 900 : 450;
+const DCAP = (settings.quality === 'high' || settings.quality === 'ultra') ? 900 : 450;
 const bloodLayers = TEX.splats.map((t) => new DecalLayer(decalMat(t, 0.12), DCAP, 3));
 const dripLayer = new DecalLayer(decalMat(TEX.drip, 0.12), 300, 3, 0.0035);
 const holeLayer = new DecalLayer(decalMat(TEX.hole, 0.9, { envMapIntensity: 0.2 }), 300, 4, 0.002);
 const scorchLayer = new DecalLayer(decalMat(TEX.smoke, 1, { color: 0x050403, envMapIntensity: 0 }), 40, 2, 0.0025);
 const BLOOD_FRESH = new THREE.Color(0x700505), BLOOD_OLD = new THREE.Color(0x300101); const _col = new THREE.Color();
 function bloodColor() { return _col.copy(BLOOD_FRESH).lerp(BLOOD_OLD, Math.random() * 0.75); }
-function addBloodDecal(p, n, f, sx, sz) { if (settings.ultra && Math.random() < 0.85) return; pick(bloodLayers).add(p, n, f, sx, sz, bloodColor()); }
+function addBloodDecal(p, n, f, sx, sz) { if (settings.opt && Math.random() < 0.85) return; pick(bloodLayers).add(p, n, f, sx, sz, bloodColor()); }
 
 const pools = [];
 const poolMat = std({ map: TEX.pool, transparent: true, depthWrite: false, alphaTest: 0.02, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, roughness: 0.04, metalness: 0.1, color: 0x5e0303, envMapIntensity: 1.1 });
 function addPool(x, z, grow, y = floorAt(x, z)) {
-  if (madness.on) grow *= 2.5; if (settings.ultra) grow *= 0.35;
+  if (madness.on) grow *= 2.5; if (settings.opt) grow *= 0.35;
   for (const p of pools) if (Math.abs(p.y - y) < 0.3 && Math.hypot(p.x - x, p.z - z) < p.r * 0.7 + 0.12) { p.target = Math.min(p.max, p.target + grow); return p; }
   let p;
   if (pools.length >= 40) { p = pools.shift(); } else { const m = new THREE.Mesh(PLANE_UP, poolMat); m.renderOrder = 2; m.receiveShadow = true; scene.add(m); p = { mesh: m }; }
@@ -5476,13 +5477,13 @@ function addPool(x, z, grow, y = floorAt(x, z)) {
 function updatePools(dt) { for (const p of pools) { if (p.r < p.target) p.r = Math.min(p.target, p.r + dt * 0.06); p.mesh.scale.set(p.r * 2, 1, p.r * 2 * p.aspect); } }
 
 /* ===================== blood particles ===================== */
-const BMAX = settings.quality === 'high' ? 4200 : 2600;
+const BMAX = (settings.quality === 'high' || settings.quality === 'ultra') ? 4200 : 2600;
 const bp = { n: 0, px: new Float32Array(BMAX), py: new Float32Array(BMAX), pz: new Float32Array(BMAX), vx: new Float32Array(BMAX), vy: new Float32Array(BMAX), vz: new Float32Array(BMAX), s: new Float32Array(BMAX), life: new Float32Array(BMAX) };
 const dropMat = std({ color: 0x4e0202, roughness: 0.12, metalness: 0.05, envMapIntensity: 1.0 });
 const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), dropMat, BMAX);
 drops.frustumCulled = false; drops.count = 0; drops.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(drops);
 function emitBlood(x, y, z, vx, vy, vz, s) {
-  if (settings.ultra && Math.random() < 0.8) return;
+  if (settings.opt && Math.random() < 0.8) return;
   let i; if (bp.n < BMAX) i = bp.n++; else i = randi(BMAX);
   bp.px[i] = x; bp.py[i] = y; bp.pz[i] = z; bp.vx[i] = vx; bp.vy[i] = vy; bp.vz[i] = vz; bp.s[i] = s; bp.life[i] = 5;
   stats.liters += 1250 * s * s * s;
@@ -5545,7 +5546,7 @@ function madBurst(npc, p, dir) {
   shake = Math.max(shake, 0.35); toast(pick(['ВЗРЫВ МЯСА', 'ХЛОП!', 'В ФАРШ', 'КРАСНЫЙ ДОЖДЬ']));
 }
 function bloodSpray(p, dir, n, spread, vmin, vmax, smin, smax, base) {
-  const N = Math.min(madness.on ? 900 : 400, Math.round(n * settings.blood * madMul() * (settings.ultra ? 0.3 : 1)));
+  const N = Math.min(madness.on ? 900 : 400, Math.round(n * settings.blood * madMul() * (settings.opt ? 0.3 : 1)));
   for (let i = 0; i < N; i++) {
     randUnit(_e).multiplyScalar(spread).add(dir).normalize().multiplyScalar(rand(vmin, vmax));
     if (base) _e.add(base);
@@ -5556,7 +5557,7 @@ function bloodSpray(p, dir, n, spread, vmin, vmax, smin, smax, base) {
 /* ===================== sprites, sparks, tracers, casings ===================== */
 const fx = [];
 function spawnSprite(tex, pos, o) {
-  if (settings.ultra) return;
+  if (settings.opt) return;
   const mat = new THREE.SpriteMaterial({ map: tex, color: o.color ?? 0xffffff, transparent: true, opacity: o.opacity ?? 1, depthWrite: false, blending: o.additive ? THREE.AdditiveBlending : THREE.NormalBlending, rotation: rand(0, 6.28) });
   const s = new THREE.Sprite(mat); s.position.copy(pos); s.scale.setScalar(o.size ?? 0.5); scene.add(s);
   fx.push({ s, life: o.life ?? 1, max: o.life ?? 1, size: o.size ?? 0.5, grow: o.grow ?? 1, op: o.opacity ?? 1, vel: o.vel ? o.vel.clone() : new V3(), g: o.gravity ?? 0, spin: rand(-1, 1) * (o.spin ?? 0.5) });
@@ -5576,7 +5577,7 @@ const SMAX = 300;
 const sk = { n: 0, p: new Float32Array(SMAX * 3), v: new Float32Array(SMAX * 3), l: new Float32Array(SMAX) };
 const sparkMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffc070, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }), SMAX);
 sparkMesh.frustumCulled = false; sparkMesh.count = 0; scene.add(sparkMesh);
-function sparks(p, n, dir, speed = 5) { if (settings.ultra) return; for (let i = 0; i < n; i++) { const k = sk.n < SMAX ? sk.n++ : randi(SMAX); randUnit(_e).multiplyScalar(0.8).add(dir).normalize().multiplyScalar(rand(0.4, 1) * speed); sk.p[k * 3] = p.x; sk.p[k * 3 + 1] = p.y; sk.p[k * 3 + 2] = p.z; sk.v[k * 3] = _e.x; sk.v[k * 3 + 1] = _e.y; sk.v[k * 3 + 2] = _e.z; sk.l[k] = rand(0.15, 0.45); } }
+function sparks(p, n, dir, speed = 5) { if (settings.opt) return; for (let i = 0; i < n; i++) { const k = sk.n < SMAX ? sk.n++ : randi(SMAX); randUnit(_e).multiplyScalar(0.8).add(dir).normalize().multiplyScalar(rand(0.4, 1) * speed); sk.p[k * 3] = p.x; sk.p[k * 3 + 1] = p.y; sk.p[k * 3 + 2] = p.z; sk.v[k * 3] = _e.x; sk.v[k * 3 + 1] = _e.y; sk.v[k * 3 + 2] = _e.z; sk.l[k] = rand(0.15, 0.45); } }
 function updateSparks(dt) {
   for (let i = sk.n - 1; i >= 0; i--) {
     sk.l[i] -= dt; if (sk.l[i] <= 0 || sk.p[i * 3 + 1] < (LV.open ? floorAt(sk.p[i * 3], sk.p[i * 3 + 2]) : 0)) { const j = --sk.n; for (let c = 0; c < 3; c++) { sk.p[i * 3 + c] = sk.p[j * 3 + c]; sk.v[i * 3 + c] = sk.v[j * 3 + c]; } sk.l[i] = sk.l[j]; continue; }
@@ -5590,7 +5591,7 @@ const tracerMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: tr
 const tracerGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(tracerGeo, tracerMat); m.visible = false; scene.add(m); tracers.push({ m, t: 0 }); }
 let tracerIdx = 0;
-function tracer(a, b) { if (settings.ultra) return; const tr = tracers[tracerIdx++ % tracers.length]; _d.subVectors(b, a); const len = _d.length(); if (len < 0.5) return; tr.m.position.copy(a); tr.m.quaternion.setFromUnitVectors(UP, _d.multiplyScalar(1 / len)); tr.m.scale.set(0.006, len, 0.006); tr.m.visible = true; tr.t = 0.045; }
+function tracer(a, b) { if (settings.opt) return; const tr = tracers[tracerIdx++ % tracers.length]; _d.subVectors(b, a); const len = _d.length(); if (len < 0.5) return; tr.m.position.copy(a); tr.m.quaternion.setFromUnitVectors(UP, _d.multiplyScalar(1 / len)); tr.m.scale.set(0.006, len, 0.006); tr.m.visible = true; tr.t = 0.045; }
 const casings = [];
 const brassMat = std({ color: 0xc8a050, roughness: 0.3, metalness: 1, envMapIntensity: 0.8 });
 const shellMat = std({ color: 0xa01810, roughness: 0.5, metalness: 0.2 });
@@ -5648,7 +5649,7 @@ const sbImgs = TEX.splatCanvases.map((src) => { const c = makeCanvas(256), g = c
 const screenSplats = [];
 function screenBloodResize() { sbc.width = Math.round(innerWidth * 0.5); sbc.height = Math.round(innerHeight * 0.5); }
 function screenBlood(amount) {
-  if (settings.ultra) return;
+  if (settings.opt) return;
   const n = 1 + Math.round(amount * 5);
   for (let i = 0; i < n; i++) { if (screenSplats.length > 30) screenSplats.shift(); const r = rand(30, 120) * (0.5 + amount) * (sbc.width / 900); screenSplats.push({ x: rand(0, sbc.width), y: rand(0, sbc.height * 0.85), r, img: pick(sbImgs), rot: rand(0, 6.28), a: rand(0.65, 0.95), drips: Array.from({ length: randi(4) }, () => ({ dx: rand(-0.4, 0.4) * r, len: 0, sp: rand(8, 30), w: rand(1.5, 4) })) }); }
 }
@@ -5681,8 +5682,8 @@ for (let k = 0; k < 6; k++) {
 }
 const eyeGeo = new THREE.SphereGeometry(1, 12, 10);
 function spawnGib(pos, vel, size, mat, kind) {
-  if (settings.ultra && gibs.length >= 12) return;
-  if (gibs.length >= (settings.quality === 'high' ? 150 : 70)) removeGib(gibs[0]);
+  if (settings.opt && gibs.length >= 12) return;
+  if (gibs.length >= ((settings.quality === 'high' || settings.quality === 'ultra') ? 150 : 70)) removeGib(gibs[0]);
   const geo = kind === 'eye' ? eyeGeo : pick(gibGeos);
   const m = new THREE.Mesh(geo, mat); m.castShadow = true;
   if (kind === 'shard') m.scale.set(size * 0.45, size * 0.35, size * 1.9); else if (kind === 'flat' || kind === 'glass') m.scale.set(size * 1.4, size * 0.12, size); else m.scale.setScalar(size);
@@ -7437,7 +7438,7 @@ function randomSurface(P, out) {
 const PALE = new THREE.Color(0xb4b8b2);
 function bloody(P, amt) { P.blood = Math.min(1, P.blood + amt); P.mat.color.copy(P.baseColor); if (P.pale) P.mat.color.lerp(PALE, P.pale); P.mat.color.lerp(BLOOD_TINT, P.blood * 0.72); P.mat.roughness = lerp(P.baseRough, 0.3, P.blood); }
 function addWoundLocal(P, local, normal, size) {
-  if (P.wounds >= (settings.ultra ? 2 : 9)) return; P.wounds++;
+  if (P.wounds >= (settings.opt ? 2 : 9)) return; P.wounds++;
   const m = new THREE.Mesh(GEO.wound, woundMat); m.position.copy(local).addScaledVector(normal, 0.006);
   m.quaternion.setFromUnitVectors(_e.set(0, 0, 1), normal); m.rotateZ(rand(0, 6.28)); m.scale.setScalar(size); P.mesh.add(m);
 }
@@ -7475,14 +7476,14 @@ function pushOutAABBs(pos, r, feetY) {
   }
 }
 function enforceCorpseLimit() {
-  const max = settings.quality === 'high' ? 16 : 9;
+  const max = (settings.quality === 'high' || settings.quality === 'ultra') ? 16 : 9;
   const dead = npcs.filter((n) => !n.alive).sort((x, y) => y.deadT - x.deadT);
   let extra = dead.length - max;
   for (const o of dead) { if (extra <= 0) break; if (o.deadT > 0.5) { o.dispose(); extra--; } }
 }
 function freeSpot(x, z) { const p = new V3(clamp(x, -HX + 1, HX - 1), 0, clamp(z, -HZ + 1, HZ - 1)); pushOutAABBs(p, 0.45, 0); return p; }
 function spawnNPC(type, x, z, yaw = rand(0, 6.28), lookKind) {
-  if (npcs.filter((n) => n.alive).length >= (settings.quality === 'high' ? 32 : 18)) { toast('Полигон переполнен'); return null; }
+  if (npcs.filter((n) => n.alive).length >= ((settings.quality === 'high' || settings.quality === 'ultra') ? 32 : 18)) { toast('Полигон переполнен'); return null; }
   const p = freeSpot(x, z); const n = new Humanoid(type, p.x, p.z, yaw, lookKind); npcs.push(n); targetsDirty = true; return n;
 }
 
@@ -8194,7 +8195,7 @@ function explode(pos, power) {
   for (let i = 0; i < 9; i++) spawnSprite(TEX.soft, _a.copy(pos).add(randUnit(_b).multiplyScalar(0.4)), { color: pick([0xffb060, 0xff8030, 0xffe0a0]), size: rand(0.8, 1.8) * power, grow: 1.4, life: rand(0.25, 0.5), additive: true, vel: randUnit(_c).multiplyScalar(3) });
   for (let i = 0; i < 14; i++) spawnSprite(TEX.smoke, _a.copy(pos).add(randUnit(_b).multiplyScalar(0.5)).setY(Math.max(0.3, pos.y)), { color: pick([0x262220, 0x34302c, 0x1c1a18]), size: rand(1, 1.8) * power, grow: 2.6, life: rand(2.5, 5), opacity: 0.8, vel: _c.set(rand(-1.5, 1.5), rand(0.6, 2.4), rand(-1.5, 1.5)), spin: 0.3 });
   sparks(pos, 70, UP, 10);
-  if (!settings.ultra) { const sfy = floorAt(pos.x, pos.z); if (pos.y - sfy < 1.2 && pos.y > sfy - 0.3) scorchLayer.add(_a.set(pos.x, sfy, pos.z), UP, randTangent(UP, _b), 3.2 * power, 3.2 * power); }
+  if (!settings.opt) { const sfy = floorAt(pos.x, pos.z); if (pos.y - sfy < 1.2 && pos.y > sfy - 0.3) scorchLayer.add(_a.set(pos.x, sfy, pos.z), UP, randTangent(UP, _b), 3.2 * power, 3.2 * power); }
   const cd = camera.position.distanceTo(pos); shake = Math.max(shake, clamp(1.3 - cd / 14, 0, 1.2) * power);
   const pd = eye.position.distanceTo(pos);
   if (pd < 6 * power && state === 'play' && !player.dead) { const away = new V3().subVectors(eye.position, pos).normalize(); damagePlayer((1 - pd / (6 * power)) * 85 * power); const k = (1 - pd / (6 * power)); if (!player.dead && !playerRagdoll(away.x * 9 * k, 3 + 5 * k, away.z * 9 * k)) player.vel.addScaledVector(away, 6 * k); }
@@ -8467,7 +8468,7 @@ function updateWaves(dt) {
   if (mode !== 'waves' || state !== 'play' || player.dead) return;
   if (waveState.intermission > 0) { waveState.intermission -= dt; if (waveState.intermission <= 0) nextWave(); return; }
   const alive = npcs.filter((n) => n.type === 'zombie' && n.alive).length;
-  if (waveState.toSpawn > 0) { waveState.timer -= dt; if (waveState.timer <= 0 && alive < (settings.quality === 'high' ? 16 : 10)) { const [x, z] = edgePoint(); spawnNPC('zombie', x, z); waveState.toSpawn--; waveState.timer = Math.max(0.35, 1.6 - stats.wave * 0.1); } }
+  if (waveState.toSpawn > 0) { waveState.timer -= dt; if (waveState.timer <= 0 && alive < ((settings.quality === 'high' || settings.quality === 'ultra') ? 16 : 10)) { const [x, z] = edgePoint(); spawnNPC('zombie', x, z); waveState.toSpawn--; waveState.timer = Math.max(0.35, 1.6 - stats.wave * 0.1); } }
   else if (alive === 0) { waveState.intermission = 5; banner('Волна зачищена', 'следующая через 5 с'); player.hp = Math.min(100, player.hp + 30); }
 }
 function gameOver() {
@@ -21336,16 +21337,10 @@ function scpDeathTick(dt) { const D = SCP.dth; if (!D) return; const K = SCP.k, 
 /* ===== ультра-оптимизация и авто-полный экран ===== */
 function goFs() { if (settings.autoFs === false) return; const d = document.documentElement; if (document.fullscreenElement || document.webkitFullscreenElement) return; const f = d.requestFullscreen || d.webkitRequestFullscreen; if (!f) return; try { const p = f.call(d, { navigationUI: 'hide' }); const lock = () => { try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }; if (p && p.then) p.then(lock).catch(() => {}); else lock(); } catch (e) {} }
 document.addEventListener('click', (e) => { const t = e.target && e.target.closest && e.target.closest('#menu .btn, #scpBtn, #milkEvBtn, [data-k="play"], [data-k="doc"], [data-k="mon"], [data-k="again"], [data-k="go"], [data-g="again"], [data-g="menu"]'); if (t) goFs(); }, true);
-function applyUltra() {
-  const u = !!settings.ultra; renderer.shadowMap.enabled = !u; try { if (sun) sun.castShadow = !u; } catch (e) {}
-  if (u && settings.quality !== 'low') { settings.quality = 'low'; try { syncChips(); applyQuality(); } catch (e) {} }
-  scene.traverse((o) => { if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); } }); resize();
-}
-function syncOpt() { const s = (id, v) => { const e = document.getElementById(id); if (e) e.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === v))); }; s('ultraChips', !!settings.ultra); s('fsChips', settings.autoFs !== false); }
-{ const u = document.getElementById('ultraChips'), f = document.getElementById('fsChips');
-  if (u) u.querySelectorAll('.chip').forEach((b) => b.onclick = () => { settings.ultra = b.dataset.v === '1'; saveSettings(); syncOpt(); applyUltra(); Sound.click(1000, 0.15); toast(settings.ultra ? '⚡ Ультра-оптимизация включена' : 'Ультра-оптимизация выключена'); });
+function syncOpt() { const f = document.getElementById('fsChips'); if (f) f.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === '1') === (settings.autoFs !== false)))); }
+{ const f = document.getElementById('fsChips');
   if (f) f.querySelectorAll('.chip').forEach((b) => b.onclick = () => { settings.autoFs = b.dataset.v === '1'; saveSettings(); syncOpt(); Sound.click(1000, 0.15); if (settings.autoFs) goFs(); });
-  syncOpt(); if (settings.ultra) applyUltra(); }
+  syncOpt(); }
 /* ===================== ГЛАВА 3 «МАКАР» =====================
    Макар — прошлый друг Воскресителя. Не злодей: побеждает злодеев. Дружил со Свити (она его любила);
    когда Свити стала преступницей — стал супер-героем. Способности: остановка времени, полёт и выстрел
@@ -25916,7 +25911,7 @@ function startG4() {
 function g4Loading(on, txt) { let el = document.getElementById('g4Load'); if (!el) { el = document.createElement('div'); el.id = 'g4Load'; el.style.cssText = 'position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,#ff7ab0 0%,#7a3ad0 45%,#0a0a1a 100%);color:#fff;font-family:var(--ui)'; el.innerHTML = '<div style="font:900 clamp(30px,7vw,64px)/1 var(--ui);letter-spacing:.04em;text-shadow:0 0 24px #ff3aa0">КОРАЛЛ-СИТИ</div><div class="t" style="margin-top:14px;font:700 13px var(--ui);letter-spacing:.3em;opacity:.85"></div><div style="margin-top:18px;width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:40%;background:#fff;animation:g4ld 1s ease-in-out infinite"></i></div>'; document.body.appendChild(el); const css = document.createElement('style'); css.textContent = '@keyframes g4ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}'; document.head.appendChild(css); } el.querySelector('.t').textContent = txt || ''; el.style.display = on ? 'flex' : 'none'; }
 function g4Exit(toMenu = true) {
   if (G4.playing) g4Save(false);
-  G4.on = false; G4.playing = false; document.body.classList.remove('g4', 'g4-play', 'g4-cut'); try { g4HudOff(); } catch (e) {} try { g4LifeClear(); } catch (e) {} try { g4CrimeOff(); } catch (e) {} try { g4CharOff(); } catch (e) {} try { g4SelectOff(); } catch (e) {} try { g4StoryOff(); } catch (e) {} try { g4EconOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff]) { try { f(); } catch (e) {} } MAK.hero = 'makar';
+  G4.on = false; G4.playing = false; document.body.classList.remove('g4', 'g4-play', 'g4-cut'); try { g4HudOff(); } catch (e) {} try { g4LifeClear(); } catch (e) {} try { g4CrimeOff(); } catch (e) {} try { g4CharOff(); } catch (e) {} try { g4SelectOff(); } catch (e) {} try { g4StoryOff(); } catch (e) {} try { g4EconOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff, perfOff]) { try { f(); } catch (e) {} } MAK.hero = 'makar';
   try { if (VEH.in) vehExit(true); } catch (e) {} story.ride = null; story.rideCam = null; story.fov = 0; worldTs = 1; G4.cut = null; renderer.domElement.style.filter = '';
   if (G4.view0 !== null) { settings.view = G4.view0; G4.view0 = null; } try { SFX.loopsOff && SFX.loopsOff(); SFX.rain && SFX.rain(0); } catch (e) {} g4SkyOff(); g4TsRestore();
   if (toMenu) { document.body.classList.remove('playing'); state = 'menu'; mode = 'sandbox'; try { loadMap('polygon'); } catch (e) {} $('menu').hidden = false; $('hud').hidden = false; $('resumeBtn').hidden = true; }
@@ -25988,7 +25983,7 @@ function g4Sky(dt) {
   if (G4M.wheel) { const Wd = G4M.wheel; Wd.a += dt * 0.05; Wd.g.rotation.x = Wd.a; for (const c2 of Wd.g.userData.cars) { const an = c2.a + Wd.a; c2.m.position.set(Wd.cx + 0.6, Wd.cy + Math.cos(an) * Wd.R - 1.2, Wd.cz + Math.sin(an) * Wd.R); } Wd.g.userData.bulbs.material.color.setHSL((performance.now() / 4000) % 1, 0.9, nfc > 0.3 ? 0.6 : 0.35); }
   if (G4M.light) { G4M.light.visible = nfc > 0.25; G4M.light.rotation.y += dt * 0.8; }
   // дождь и гроза
-  const R = G4SKY.rain; R.visible = wet; if (wet) { const rp = R.geometry.attributes.position.array, cp = camera.position; for (let i = 0; i < G4SKY.drops.length; i++) { const d = G4SKY.drops[i]; d.y -= 20 * dt; if (d.y < -2) { d.y = rand(10, 16); d.x = rand(-16, 16); d.z = rand(-16, 16); } const x = cp.x + d.x, y = cp.y + d.y - 4, z = cp.z + d.z; rp[i * 6] = x; rp[i * 6 + 1] = y; rp[i * 6 + 2] = z; rp[i * 6 + 3] = x + 0.03; rp[i * 6 + 4] = y - 0.45; rp[i * 6 + 5] = z; } R.geometry.attributes.position.needsUpdate = true; }
+  const R = G4SKY.rain; if (PERF && PERF.lvl === 2) { R.visible = false; } else R.visible = wet; if (wet && !(PERF && PERF.lvl === 2)) { const rp = R.geometry.attributes.position.array, cp = camera.position; for (let i = 0; i < G4SKY.drops.length; i++) { const d = G4SKY.drops[i]; d.y -= 20 * dt; if (d.y < -2) { d.y = rand(10, 16); d.x = rand(-16, 16); d.z = rand(-16, 16); } const x = cp.x + d.x, y = cp.y + d.y - 4, z = cp.z + d.z; rp[i * 6] = x; rp[i * 6 + 1] = y; rp[i * 6 + 2] = z; rp[i * 6 + 3] = x + 0.03; rp[i * 6 + 4] = y - 0.45; rp[i * 6 + 5] = z; } R.geometry.attributes.position.needsUpdate = true; }
   if (G4.weather === 'storm') { G4SKY.bolt -= dt; if (G4SKY.bolt < 0) { G4SKY.bolt = rand(5, 12); flashScreen('rgba(220,230,255,.5)', 120); later(rand(0.4, 1.5), () => SFX.thunder && SFX.thunder(rand(0.5, 1))); } }
 }
 function g4Weather(dt) { G4.wT -= dt; if (G4.wT <= 0) { G4.wT = rand(300, 600); const r = Math.random(); const nw = r < 0.55 ? 'clear' : r < 0.78 ? 'clouds' : r < 0.94 ? 'rain' : 'storm'; if (nw !== G4.weather) { G4.weather = nw; try { SFX.rain && SFX.rain(nw === 'rain' || nw === 'storm' ? 1 : 0); } catch (e) {} if (G4.playing && nw !== 'clear') g4Note(nw === 'storm' ? '⛈ Над городом гроза' : nw === 'rain' ? '🌧 Пошёл тропический ливень' : '☁ Набежали облака'); } } }
@@ -25998,7 +25993,7 @@ function updG4(dt) {
   if (G4.playing && !G4.cut) { G4.tod += dt / 60; if (G4.tod >= 24) { G4.tod -= 24; G4.day++; } g4Weather(dt); if (G4.S) G4.S.played += dt; }
   g4Sky(dt);
   // куски города дальше тумана прячем
-  if ((G4.culled -= dt) < 0) { G4.culled = 0.35; const cp = camera.position, far = G4.weather === 'rain' || G4.weather === 'storm' ? 260 : 360; for (const C of G4M.chunks) { const d = Math.hypot(C.x - cp.x, C.z - cp.z) - C.r; C.m.visible = d < far; } g4TlUpdate(); }
+  if ((G4.culled -= dt) < 0) { G4.culled = 0.35; const cp = camera.position, far = (G4.weather === 'rain' || G4.weather === 'storm' ? 260 : 360) * perfFar(); for (const C of G4M.chunks) { const d = Math.hypot(C.x - cp.x, C.z - cp.z) - C.r; C.m.visible = d < far; } g4TlUpdate(); }
   if (G4.cut) { g4CutTick(dt); return; }
   if (!G4.playing) { if (G4.sel) g4SelTick(dt); return; }
   try { g4WaterTick && g4WaterTick(dt); } catch (e) { console.warn(e); }
@@ -26008,7 +26003,7 @@ function updG4(dt) {
   try { g4EconTick && g4EconTick(dt); } catch (e) { console.warn('econ', e); }
   try { g4MissionTick && g4MissionTick(dt); } catch (e) { console.warn('mis', e); }
   try { g4HudTick && g4HudTick(dt); } catch (e) { console.warn('hud', e); }
-  for (const f of [g4DuoTick, g4TacticsTick, g4BoatTick, g4RadioTick, g4WorldTick, g4JobsTick, g4HeistTick, g4LoanTick, g4EliteTick, g4HandsTick, g4AnimTick, g4RentTick, g4NikTick, g4UiTick]) { try { f(dt); } catch (e) { console.warn(f.name, e); } }
+  for (const f of [g4DuoTick, g4TacticsTick, g4BoatTick, g4RadioTick, g4WorldTick, g4JobsTick, g4HeistTick, g4LoanTick, g4EliteTick, g4HandsTick, g4AnimTick, g4RentTick, g4NikTick, g4UiTick, perfTick]) { try { f(dt); } catch (e) { console.warn(f.name, e); } }
   G4.saveT -= dt; if (G4.saveT <= 0) { G4.saveT = 60; g4Save(false, true); }
 }
 { const _um0 = updMons; updMons = function (dt) { if (mode === 'g4') { updG4(dt); return; } _um0(dt); }; }
@@ -26173,10 +26168,10 @@ function g4CarAI(C, dt) {
 // гудок (синтез)
 function g4Horn(x, z, v = 0.5) { if (!Sound.ok || !Sound.ok()) return; const d = Math.hypot(x - player.pos.x, z - player.pos.z); if (d > 60) return; const c = Sound.ctx, t = c.currentTime, g = c.createGain(), k = v * clamp(1 - d / 60, 0, 1); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12 * k, t + 0.02); g.gain.setValueAtTime(0.12 * k, t + 0.32); g.gain.linearRampToValueAtTime(0, t + 0.4); g.connect(Sound.master); for (const f of [392, 494]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f * rand(0.97, 1.03); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; o.connect(lp); lp.connect(g); o.start(t); o.stop(t + 0.42); } }
 // водитель выходит (авария, угон, тонет) и убегает
-function g4DriverOut(C, swim) { if (!C.g4drv) return; C.g4drv = false; if (npcs.filter((q) => q.alive).length >= (settings.quality === 'high' ? 30 : 17)) return null; const p = vehToWorld(C, -(C.S.W / 2 + 0.7), 0.3, _g4q), x = C.x + p.x, z = C.z + p.z; const n = spawnNPC('human', x, z, C.yaw - Math.PI / 2); if (!n) return null; n.pos.set(x, swim ? -1.2 : 0, z); n.panic = 14; n.g4ped = { ring: null, idx: 0, dir: 1, drv: true }; G4L.peds.push(n); if (Math.random() < 0.5) later(0.4, () => { if (n.alive) tsSay && tsSay(n.look && n.look.female ? 'Водитель' : 'Водитель', pick(['Эй! Это моя машина!', 'Помогите! Угоняют!', 'Ты больной?!', 'Не стреляй!']), 2, tsVoiceOf(n)); }); return n; }
+function g4DriverOut(C, swim) { if (!C.g4drv) return; C.g4drv = false; if (npcs.filter((q) => q.alive).length >= ((settings.quality === 'high' || settings.quality === 'ultra') ? 30 : 17)) return null; const p = vehToWorld(C, -(C.S.W / 2 + 0.7), 0.3, _g4q), x = C.x + p.x, z = C.z + p.z; const n = spawnNPC('human', x, z, C.yaw - Math.PI / 2); if (!n) return null; n.pos.set(x, swim ? -1.2 : 0, z); n.panic = 14; n.g4ped = { ring: null, idx: 0, dir: 1, drv: true }; G4L.peds.push(n); if (Math.random() < 0.5) later(0.4, () => { if (n.alive) tsSay && tsSay(n.look && n.look.female ? 'Водитель' : 'Водитель', pick(['Эй! Это моя машина!', 'Помогите! Угоняют!', 'Ты больной?!', 'Не стреляй!']), 2, tsVoiceOf(n)); }); return n; }
 /* ---------- спавн и уборка трафика ---------- */
 function g4TrafficTick(dt) {
-  const p = player.pos, hi = settings.quality === 'high', maxN = hi ? 14 : 9, cars = VEH.list.filter((C) => C.g4traffic);
+  const p = player.pos, hi = (settings.quality === 'high' || settings.quality === 'ultra'), maxN = Math.max(3, Math.round((hi ? 14 : 9) * perfK())), cars = VEH.list.filter((C) => C.g4traffic);
   for (const C of cars) { const d = Math.hypot(C.x - p.x, C.z - p.z); if (d > 185 && C !== VEH.in) { if (C.hp >= 99 && C.ai && C.ai.kind === 'g4' && !C.burnt && Math.random() < 0.7) g4CarRecycle(C); else g4CarFree(C); } }
   G4L.carT -= dt; if (G4L.carT > 0) return; G4L.carT = 0.35;
   const n = VEH.list.filter((C) => C.g4traffic).length; if (n >= maxN) return;
@@ -26189,7 +26184,7 @@ function g4CarRecycle(C) { const S = g4TrafficSpot(); if (!S) { g4CarFree(C); re
 function g4CarFar(C, dt) { const A = C.ai; if (!A.next) A.next = g4PickNext(A); const from = A.from, to = A.to, dx = Math.sign(to.x - from.x), dz = Math.sign(to.z - from.z); let s = (C.x - from.x) * dx + (C.z - from.z) * dz + A.sp * dt; if (s > A.E.len) { const N = A.next; A.E = N.E; A.from = to; A.to = N.to; A.next = null; A.lane = Math.min(A.lane, A.E.lanes - 1); s = to.w / 2; return g4CarFar(C, 0); } const P = g4LanePt(A.E, A.from, s, A.lane, _g4p); C.x = P.x; C.z = P.z; C.yaw = Math.atan2(dx, dz); C.vx = 0; C.vz = 0; C.w = 0; C.vf = A.sp; C.root.position.set(C.x, 0, C.z); C.root.rotation.y = C.yaw; }
 /* ---------- припаркованные машины: заперты, иногда с сигнализацией ---------- */
 function g4ParkTick(dt) {
-  G4L.parkT -= dt; if (G4L.parkT > 0) return; G4L.parkT = 1.2; const p = player.pos, max = settings.quality === 'high' ? 9 : 6;
+  G4L.parkT -= dt; if (G4L.parkT > 0) return; G4L.parkT = 1.2; const p = player.pos, max = Math.max(2, Math.round(((settings.quality === 'high' || settings.quality === 'ultra') ? 9 : 6) * perfK()));
   for (const C of VEH.list.slice()) if (C.g4park && !C.g4stolen && C !== VEH.in && Math.hypot(C.x - p.x, C.z - p.z) > 120) { C.g4spot.used = false; g4CarFree(C); }
   let n = VEH.list.filter((C) => C.g4park && !C.g4stolen).length; if (n >= max) return;
   const f = camera.getWorldDirection(_g4q), cp = camera.position, unseen = (s) => { const dx = s[0] - cp.x, dz = s[1] - cp.z, d = Math.hypot(dx, dz) || 1; return (dx * f.x + dz * f.z) / d < 0.35; };
@@ -26200,7 +26195,7 @@ function g4CarValue(C) { const base = { sedan: 1800, pickup: 2600, sport: 9500, 
 function g4OwnCarSpawn(near) { if (G4L.own && VEH.list.includes(G4L.own)) g4CarFree(G4L.own); const S = G4.S; if (!S.cars || !S.cars.length) return null; const pref = S.cars[S.carSel || 0] || S.cars[0], P = near || G4M.pois[G4_CHARS[G4.char].home]; const R = g4RoadSpot(P.x, P.z, true); if (!R) return null; const C = makeCar(pref.id, R.x, R.z, R.yaw, pref.col ? { col: pref.col } : {}); C.g4own = true; C.g4lock = false; G4L.own = C; return C; }
 /* ---------- пешеходы ---------- */
 function g4PedTick(dt) {
-  const p = player.pos, hi = settings.quality === 'high', maxN = hi ? 14 : 9;
+  const p = player.pos, hi = (settings.quality === 'high' || settings.quality === 'ultra'), maxN = Math.max(3, Math.round((hi ? 14 : 9) * perfK()));
   for (let i = G4L.peds.length - 1; i >= 0; i--) { const n = G4L.peds[i], d = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); if (!n.root || n.disposed) { G4L.peds.splice(i, 1); continue; } if ((d > 95 && !(n.g4w && n.g4w.t > 0)) || (!n.alive && n.deadT > 50 && d > 30)) { try { n.dispose(); } catch (e) {} const j = npcs.indexOf(n); if (j >= 0) npcs.splice(j, 1); G4L.peds.splice(i, 1); } }
   TS.civs = G4L.peds.filter((n) => n.alive);
   G4L.pedT -= dt; if (G4L.pedT > 0) return; G4L.pedT = 0.5;
@@ -26572,7 +26567,7 @@ const G4_ROBBABLE = { store: [350, 1200], clothes: [400, 1400], jewel: [300, 900
 function g4ShopTick(dt) {
   const p = player.pos, S0 = G4.S; S0.robbed = S0.robbed || {};
   for (const S of G4M.shops) { if (!S.clerk) continue; const d = Math.hypot(S.cx - p.x, S.cz - p.z);
-    if (d < 45 && (!S.clerkN || !S.clerkN.root || S.clerkN.disposed) && !(S.deadDay === G4.day)) { if (npcs.filter((q) => q.alive).length < (settings.quality === 'high' ? 28 : 15)) { const n = spawnNPC('human', S.clerk.x, S.clerk.z, S.clerk.yaw); if (n) { n.pos.set(S.clerk.x, 0, S.clerk.z); n.g4ped = { clerk: S, ring: null, idx: 0, dir: 1 }; S.clerkN = n; G4L.peds.push(n); } } }
+    if (d < 45 && (!S.clerkN || !S.clerkN.root || S.clerkN.disposed) && !(S.deadDay === G4.day)) { if (npcs.filter((q) => q.alive).length < ((settings.quality === 'high' || settings.quality === 'ultra') ? 28 : 15)) { const n = spawnNPC('human', S.clerk.x, S.clerk.z, S.clerk.yaw); if (n) { n.pos.set(S.clerk.x, 0, S.clerk.z); n.g4ped = { clerk: S, ring: null, idx: 0, dir: 1 }; S.clerkN = n; G4L.peds.push(n); } } }
     if (S.clerkN && !S.clerkN.alive && S.deadDay !== G4.day) S.deadDay = G4.day; }
 }
 // клерк стоит за стойкой
@@ -26876,7 +26871,7 @@ function g4Switch(ch, slot) {
   if (VEH.in) vehExit(true); g4FocusOff(); const T = { t: 0, from, to };
   G4.cut = { kind: 'switch', tick(dt) { T.t += dt; const t = T.t; let x, y, z, lx, lz; if (t < 1.1) { const k = t / 1.1; x = from.x; z = from.z + 6 * (1 - k); y = lerp(3, 160, k * k); lx = from.x; lz = from.z; } else if (t < 2.4) { const k = (t - 1.1) / 1.3, e = k * k * (3 - 2 * k); x = lerp(from.x, to.x, e); z = lerp(from.z, to.z, e); y = 160; lx = x; lz = z; } else { const k = Math.min(1, (t - 2.4) / 1.1); x = to.x; z = to.z + 6 * k; y = lerp(160, 3, 1 - (1 - k) * (1 - k)); lx = to.x; lz = to.z; }
     camera.position.set(x, y, z + 0.01); camera.lookAt(lx, 0, lz); story.fov = 60; renderer.domElement.style.filter = t > 0.9 && t < 2.6 ? 'blur(1.5px) saturate(1.3)' : '';
-    if (t > 2.4 && !T.swapped) { T.swapped = true; G4.cut = null; story.rideCam = null; renderer.domElement.style.filter = ''; try { g4LifeClear(); g4CrimeOff(); g4CharOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff]) { try { f(); } catch (e) {} } TS.wl.stars && tsWlClear(); g4Begin(ch, slot, !G4SAVE.chars[ch][slot]); } } };
+    if (t > 2.4 && !T.swapped) { T.swapped = true; G4.cut = null; story.rideCam = null; renderer.domElement.style.filter = ''; try { g4LifeClear(); g4CrimeOff(); g4CharOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff, perfOff]) { try { f(); } catch (e) {} } TS.wl.stars && tsWlClear(); g4Begin(ch, slot, !G4SAVE.chars[ch][slot]); } } };
   story.rideCam = () => {}; document.body.classList.add('g4-cut'); SFX.makWhoosh && SFX.makWhoosh(0.8);
 }
 /* ---------- оружие из сохранения ---------- */
@@ -27599,7 +27594,7 @@ function g4CashDoorOff(T) { const D = T.door; if (!D) return; scene.remove(D.m);
 function g4CashDoorOpen(T, how) { if (T.doorOpen) return; T.doorOpen = true; g4CashDoorOff(T); Sound.thud && Sound.thud(0.6); toast(how === 'teller' ? '🚪 Кассир открыл дверь в кассу' : '🚪 Бронедверь в кассу открыта'); }
 /* ---------- люди внутри: покупатели, управляющий, охрана ---------- */
 function g4TExtras(T) {
-  if (T.extras) return; const R = T.R, S = T.S, L = T.lay, X = T.extras = { cust: [], mgr: null, guards: [] }; const cap = settings.quality === 'high' ? 27 : 15; if (npcs.filter((q) => q.alive).length > cap) return;
+  if (T.extras) return; const R = T.R, S = T.S, L = T.lay, X = T.extras = { cust: [], mgr: null, guards: [] }; const cap = (settings.quality === 'high' || settings.quality === 'ultra') ? 27 : 15; if (npcs.filter((q) => q.alive).length > cap) return;
   const night = g4TNight(), ready = g4TReady(T);
   if (R.art) { if (night) { const g = guardSetup(mkNpc('guard', S.x0 + 3, S.cz, 0, 'soldier'), [[S.x0 + 3, S.cz], [S.x1 - 3, S.cz], [S.cx, S.z0 + 3]]); g.pos.set(S.x0 + 3, 0, S.cz); g.hp = g.maxHp = 110; g.g4staff = T; X.guards.push(g); } return; }
   const n = Math.round(rand(R.cust[0], R.cust[1] + 0.49) * (night ? 0.5 : 1) * (ready ? 1 : 0.5)); for (let i = 0; i < n; i++) { const st = S.seats && S.seats[i], x = st ? st.x : rand(L.front[0], L.front[1]), z = st ? st.z : rand(L.front[2], L.front[3]); const c = spawnNPC('human', x, z, rand(0, 6.28)); if (!c) break; c.pos.set(x, 0, z); c.g4ped = { ring: null, idx: 0, dir: 1, inside: S, zone: L.front }; c.g4armed = !(c.look && c.look.female) && Math.random() < (R.armedCust || 0.06); c.g4cust = T; if (st) { seatNpc(c, st.x, st.z, st.yaw, 'sit'); c.g4seat = true; } X.cust.push(c); G4L.peds.push(c); }
@@ -29786,6 +29781,109 @@ function vbPlay(text, pitch) {
 try { if (window.speechSynthesis && typeof speechSynthesis.cancel === 'function') { const _c = speechSynthesis.cancel.bind(speechSynthesis); speechSynthesis.cancel = function () { vbStop(); return _c(); }; } } catch (e) {}
 // список готовых клипов (рядом с игрой, только в APK)
 try { if (location.protocol !== 'file:') fetch(VB.base + 'index.json').then((r) => (r.ok ? r.json() : null)).then((m) => { if (m && typeof m === 'object') { VB.man = m; console.log('[голоса] готовых клипов: ' + Object.keys(m).length); } }).catch(() => {}); } catch (e) {}
+/* ===================== ПРОИЗВОДИТЕЛЬНОСТЬ И КАЧЕСТВО =====================
+   Оптимизация (settings.opt): 0 — выкл, 1 — вкл (без теней и лишних эффектов, меньше людей и машин),
+   2 — МАКС для слабых телефонов (вроде Redmi A3): всё из «Вкл» + адаптивное разрешение (картинка
+   сама подстраивается под FPS), потолок 30 кадров (ровнее, чем «скачущие» 20–40), ближняя дальность
+   прорисовки, 1 шаг физики, дальние люди обновляются через кадр, без дождя и лишних слоёв.
+   Графика «Ультра ✨» (settings.quality = 'ultra'): разрешение до 2.5×, тени 4096, дальняя прорисовка,
+   больше людей и машин. Оптимизация и ультра-качество исключают друг друга. */
+var PERF = { lvl: 0, uq: false, cap: false, pr: 0.8, last: 0, far0: 0, fps: 60, acc: 0, n: 0, hi: 0, lo: 0, panic: false, wt: 0 };
+function perfK() { return !PERF ? 1 : PERF.lvl === 2 ? (PERF.panic ? 0.2 : 0.34) : PERF.lvl === 1 ? 0.7 : PERF.uq ? 1.35 : 1; }
+function perfFar() { return !PERF ? 1 : PERF.lvl === 2 ? (PERF.panic ? 0.26 : 0.38) : PERF.lvl === 1 ? 0.7 : PERF.uq ? 1.5 : 1; }
+{ let raw = camera.far; Object.defineProperty(camera, 'far', { configurable: true, get() { return Math.max(Math.min(raw, 110), raw * perfFar()); }, set(v) { raw = v; } }); }
+function perfPR() {
+  const dpr = window.devicePixelRatio || 1, q = settings.quality;
+  let b = q === 'ultra' ? Math.min(dpr, 2.5) : q === 'high' ? Math.min(dpr, 1.75) : Math.min(dpr, 1);
+  if (PERF && PERF.lvl === 2) b = Math.min(b, PERF.pr); else if (PERF && PERF.lvl === 1) b = Math.min(b, 0.75);
+  return Math.max(0.4, b);
+}
+function perfApply(quiet) {
+  PERF.lvl = settings.opt | 0; PERF.uq = settings.quality === 'ultra' && !PERF.lvl; PERF.cap = PERF.lvl === 2; PERF.panic = false; PERF.hi = PERF.lo = 0; if (PERF.lvl === 2) PERF.pr = Math.min(PERF.pr || 0.8, 0.8);
+  const u = PERF.lvl > 0;
+  PERF.cs = null; if (!u) { try { perfOff(); } catch (e) {} } else { try { perfCull(); } catch (e) {} }
+  try { renderer.shadowMap.enabled = !u; if (sun) sun.castShadow = !u && settings.quality !== 'low'; } catch (e) {}
+  if (u && settings.quality !== 'low') { settings.quality = 'low'; try { syncChips(); } catch (e) {} }
+  try { applyQuality(); } catch (e) {}
+  perfFarApply();
+  scene.traverse((o) => { if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m.needsUpdate = true; }); } });
+  try { resize(); } catch (e) {}
+  try { if (G4SKY && G4SKY.rain && PERF.lvl === 2) G4SKY.rain.visible = false; } catch (e) {}
+  perfSyncUi(); if (!quiet) toast(PERF.lvl === 2 ? '⚡ МАКС-оптимизация: 30 кадров, авто-разрешение' : PERF.lvl === 1 ? '⚡ Оптимизация включена' : PERF.uq ? '✨ Ультра качество' : 'Оптимизация выключена');
+}
+function perfFarApply() { try { camera.updateProjectionMatrix(); } catch (e) {} }
+function perfSet(key, v) {
+  if (key === 'opt') { settings.opt = v; if (v > 0 && settings.quality === 'ultra') settings.quality = 'low'; }
+  else if (key === 'quality') { settings.quality = v; if (v === 'ultra' && settings.opt) settings.opt = 0; }
+  saveSettings(); try { syncChips(); } catch (e) {} perfApply(); Sound.click && Sound.click(v === 'ultra' || v === 2 ? 1600 : 900, 0.15);
+}
+function perfSyncUi() {
+  const o = document.getElementById('optChips'); if (o) o.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === (settings.opt | 0))));
+  document.querySelectorAll('#qualChips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.v === settings.quality)));
+}
+/* ультра: тени 4096 и мягкий край (поверх обычного applyQuality) */
+{ const _aq = applyQuality; applyQuality = function () { _aq(); try { if (PERF && PERF.uq) { sun.castShadow = true; renderer.shadowMap.enabled = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 3; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } } } catch (e) {} }; }
+/* ---------- потолок 30 кадров (только МАКС) — только для основного цикла игры ---------- */
+{ const _raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = (cb) => cb === frame ? _raf(function w(t) { if (PERF.cap && PERF.last && t - PERF.last < 29) { _raf(w); return; } PERF.last = t; cb(t); }) : _raf(cb);
+  // замер FPS и адаптивное разрешение
+  let lt = performance.now();
+  const meter = (t) => { _raf(meter); const dt = t - lt; lt = t; if (dt > 500) return; PERF.acc += dt; PERF.n++;
+    if (PERF.acc >= 1500) { PERF.fps = PERF.n / (PERF.acc / 1000); PERF.acc = 0; PERF.n = 0; perfAdapt(); } };
+  _raf(meter); }
+function perfAdapt() {
+  if (PERF.lvl !== 2 || state === 'menu') return;
+  if (PERF.fps < 25) { PERF.lo++; PERF.hi = 0; if (PERF.lo >= 2) { PERF.lo = 0; if (PERF.pr > 0.46) { PERF.pr = Math.max(0.45, PERF.pr - 0.08); try { resize(); } catch (e) {} } else if (!PERF.panic) { PERF.panic = true; perfFarApply(); } } }
+  else if (PERF.fps >= 29) { PERF.hi++; PERF.lo = 0; if (PERF.hi >= 5) { PERF.hi = 0; if (PERF.panic) { PERF.panic = false; perfFarApply(); } else if (PERF.pr < 0.9) { PERF.pr = Math.min(0.9, PERF.pr + 0.04); try { resize(); } catch (e) {} } } }
+  else { PERF.lo = 0; PERF.hi = 0; }
+}
+/* ---------- дальние люди обновляются через кадр ---------- */
+{ const _hu = Humanoid.prototype.update; Humanoid.prototype.update = function (dt) {
+  if (PERF.lvl > 0 && this.state === 'alive' && !this.controlled && !this.scripted && this.type !== 'player') {
+    const dx = this.pos.x - player.pos.x, dz = this.pos.z - player.pos.z, lim = PERF.lvl === 2 ? 38 : 60;
+    if (dx * dx + dz * dz > lim * lim) { this._lodN = (this._lodN || 0) + 1; this._lodA = (this._lodA || 0) + dt; if (this._lodN % (PERF.lvl === 2 ? 3 : 2)) return; dt = this._lodA; this._lodA = 0; } }
+  return _hu.call(this, dt); }; }
+/* ---------- отсечение далёких объектов (светофоры, фонари, люди, машины рисуются только вблизи) ---------- */
+const _perfBox = new THREE.Box3(), _perfV = new V3();
+function perfHide(o, hide) { if (hide) { if (o.visible && !o._perfH) { o.visible = false; o._perfH = true; } } else if (o._perfH) { o.visible = true; o._perfH = false; } }
+function perfCull() {
+  const L = PERF.lvl, p = player.pos, chunkSet = G4 && G4.on && G4M.chunks ? (PERF.cs || (PERF.cs = new Set(G4M.chunks.map((c) => c.m)))) : null;
+  const rm = L === 2 ? (PERF.panic ? 55 : 85) : L === 1 ? 150 : 0, rn = L === 2 ? (PERF.panic ? 40 : 55) : L === 1 ? 100 : 0, rc = L === 2 ? (PERF.panic ? 70 : 105) : L === 1 ? 170 : 0;
+  const p0 = p.x, p1 = p.z;
+  for (const o of mapObjs) {
+    if (!o || !o.isObject3D || (chunkSet && chunkSet.has(o)) || !o.parent) continue;
+    let b = o._pb; if (b === undefined) { o.updateMatrixWorld(true); _perfBox.makeEmpty(); _perfBox.setFromObject(o); if (_perfBox.isEmpty()) b = o._pb = null; else { _perfBox.getCenter(_perfV); b = o._pb = { x: _perfV.x, z: _perfV.z, r: Math.max(_perfBox.max.x - _perfBox.min.x, _perfBox.max.z - _perfBox.min.z) / 2 }; } }
+    if (!b || b.r > 70) continue;
+    perfHide(o, rm > 0 && Math.hypot(b.x - p0, b.z - p1) - b.r > rm);
+  }
+  // неиспользуемые лампы всё равно считаются в шейдере каждого материала — выключаем, пока яркость нулевая
+  if (L > 0) for (const l of lamps) { const on = l.intensity > 0.01; if (l.visible !== on) l.visible = on; }
+  for (const n of npcs) { if (!n.root || n.controlled || n === avatar) continue; perfHide(n.root, rn > 0 && !n.protect2 && Math.hypot(n.pos.x - p0, n.pos.z - p1) > rn); }
+  for (const C of VEH.list) { if (!C.root || C === VEH.in) continue; perfHide(C.root, rc > 0 && Math.hypot(C.x - p0, C.z - p1) > rc); }
+}
+/* ---------- кадровые поправки в главе 4 ---------- */
+function perfTick(dt) {
+  PERF.ct = (PERF.ct || 0) - dt; if (PERF.ct <= 0) { PERF.ct = PERF.lvl ? 0.5 : 2; if (PERF.lvl || PERF.cullOn) { PERF.cullOn = PERF.lvl > 0; try { perfCull(); } catch (e) { PERF.cullOn = false; console.warn('cull', e); } } }
+  PERF.wt -= dt; if (PERF.wt > 0) return; PERF.wt = 2;
+  if (PERF.lvl === 2) { try { if (G4SKY && G4SKY.rain && G4SKY.rain.visible) G4SKY.rain.visible = false; } catch (e) {} }
+}
+/* ---------- кнопки настроек ---------- */
+{ const o = document.getElementById('optChips'); if (o) o.querySelectorAll('.chip').forEach((b) => b.onclick = () => perfSet('opt', +b.dataset.v));
+  document.querySelectorAll('#qualChips .chip').forEach((c) => { c.onclick = () => perfSet('quality', c.dataset.v); }); }
+/* первый запуск: слабое устройство → сразу МАКС (отключается в настройках) */
+if (settings.opt === undefined) { const weak = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4); settings.opt = (isTouch && weak) ? 2 : 0; saveSettings(); }
+perfApply(true);
+/* ---------- телефон (глава 4): приложение «Графика» ---------- */
+G4_APP_FN.gfx = () => {
+  const L = [[0, 'Выкл'], [1, 'Вкл'], [2, 'МАКС']], Q = [['low', 'Быстрая'], ['high', 'Высокая'], ['ultra', 'Ультра ✨']];
+  const html = `<div class="it"><b>⚡ Оптимизация</b><small>МАКС — для слабых телефонов: 30 кадров, авто-разрешение, короткая дальность. «Выкл» — полная картинка.</small><div class="row" style="margin-top:6px">${L.map(([v, n]) => `<button class="b ${(settings.opt | 0) === v ? '' : 'g'}" data-o="${v}">${n}</button>`).join('')}</div></div>
+<div class="it"><b>🖼 Качество</b><small>«Ультра ✨» отключает оптимизацию: разрешение до 2.5×, тени 4096, далёкая прорисовка.</small><div class="row" style="margin-top:6px">${Q.map(([v, n]) => `<button class="b ${settings.quality === v ? '' : 'g'}" data-q="${v}">${n}</button>`).join('')}</div></div>
+<div class="it"><b>📊 Сейчас</b><small>${Math.round(PERF.fps)} кадров/с · разрешение ×${perfPR().toFixed(2)} · дальность ×${perfFar().toFixed(2)}${PERF.panic ? ' · экстренный режим' : ''}</small></div>`;
+  return { html, after(el) { for (const b of el.querySelectorAll('[data-o]')) b.onclick = () => { perfSet('opt', +b.dataset.o); g4PhoneApp('gfx'); }; for (const b of el.querySelectorAll('[data-q]')) b.onclick = () => { perfSet('quality', b.dataset.q); g4PhoneApp('gfx'); }; } };
+};
+G4_APPS.push(['gfx', '⚙️', 'Графика']);
+
+function perfOff() { PERF.cs = null; PERF.cullOn = false; for (const o of mapObjs) if (o && o._perfH) { o.visible = true; o._perfH = false; } for (const n of npcs) if (n.root && n.root._perfH) { n.root.visible = true; n.root._perfH = false; } for (const C of VEH.list) if (C.root && C.root._perfH) { C.root.visible = true; C.root._perfH = false; } try { for (const l of lamps) l.visible = true; } catch (e) {} }
 /* ----- the final screen of location 3 ----- */
 const D3_END = { pay: ['Новый должник', 'заплатили собой'], burn: ['Чистый лист', 'сожгли гроссбух'], law: ['Счёт закрыт', 'встречный иск'], '': ['Долг', '—'] };
 function d3Finish() {
@@ -30385,7 +30483,7 @@ function bottleHitMelee() { if (BOTTLE.has) bottleCast(2.2); }
 function bottleThrow() { if (!BOTTLE.has) return; Sound.swoosh(); bottleCast(30); }
 function takeBottle() { if (BOTTLE.has) return; BOTTLE.has = true; syncMods(); selectWeapon(WEAPONS.findIndex((w) => w.id === 'bottle')); toast('Взяли бутылку «Чекушка»: ударьте или бросьте, один раз'); Sound.click(1200, 0.2); }
 /* ===================== main loop ===================== */
-function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(settings.ultra ? Math.min(devicePixelRatio, 0.6) : settings.quality === 'high' ? Math.min(devicePixelRatio, 1.75) : Math.min(devicePixelRatio, 1)); renderer.setSize(w, h, false); camera.aspect = vmCamera.aspect = w / h; camera.updateProjectionMatrix(); vmCamera.updateProjectionMatrix(); screenBloodResize(); resizeFx(); }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(perfPR()); renderer.setSize(w, h, false); camera.aspect = vmCamera.aspect = w / h; camera.updateProjectionMatrix(); vmCamera.updateProjectionMatrix(); screenBloodResize(); resizeFx(); }
 addEventListener('resize', resize);
 applyQuality();
 updateSlots();
@@ -30445,7 +30543,7 @@ function frame(now) {
     else if (state === 'sui') { updateSuicide(rawDt); }
     else if (state === 'story') updateStoryCut(rawDt);
     else if (state === 'menu' || state === 'over') { menuT += rdt * 0.08; const r = Math.min(HX, HZ) * 0.72; camera.position.set(Math.sin(menuT) * r, Math.min(5.2, WALL_H - 0.7), Math.cos(menuT) * r); camera.lookAt(0, 1, 0); }
-    if (!(MAK.ts > 0)) world.step(1 / 60 * ts, dt, 4); processGlass(); processImpacts();
+    if (!(MAK.ts > 0)) world.step(1 / 60 * ts, dt, (PERF && PERF.lvl === 2) ? 1 : 4); processGlass(); processImpacts();
     if (mapId === 'tower') updateElevator(rdt); else if (mapId === 'site') updateSite(now);
     syncRagdolls(); updateProps(); syncDropGun(); updateGibs(dt); updateGuts(); updateGrenades(dt); updFires(dt); updFab(dt); updFluid(dt);
     for (const n of npcs.slice()) n.update(dt);
@@ -30480,14 +30578,14 @@ function frame(now) {
   fxStory.whip = fxStory.whip > 0.0006 ? fxStory.whip * Math.exp(-rdt * 8) : 0;
   cine.k = lerp(cine.k, state === 'story' && story.cut && !ULT.on ? 1 : 0, Math.min(1, rdt * 2.5)); if (cine.k < 0.004) cine.k = 0;
   { const want = state === 'story' || state === 'cutscene' || state === 'sui'; if (want !== cine.on) { cine.on = want; $('cine').classList.toggle('on', want); } }
-  if (!settings.ultra && (madness.amt > 0.002 || deathFx > 0.002 || darkFx > 0.002 || pulseFx > 0.01 || fxStory.whip > 0.0006 || fxStory.grade > 0.01 || cine.k > 0.02)) {
+  if (!settings.opt && (madness.amt > 0.002 || deathFx > 0.002 || darkFx > 0.002 || pulseFx > 0.01 || fxStory.whip > 0.0006 || fxStory.grade > 0.01 || cine.k > 0.02)) {
     renderer.setRenderTarget(fxRT); renderer.clear(); renderWorld(); if (showVM) { renderer.clearDepth(); renderer.render(vmScene, vmCamera); }
     renderer.setRenderTarget(null); const u = fxMat.uniforms; u.uTime.value = now / 1000; u.uAmt.value = madness.amt; u.uBeat.value = madness.beat; u.uHue.value = madness.hue; u.uDeath.value = deathFx; u.uDark.value = darkFx; u.uPulse.value = pulseFx; u.uWhip.value = fxStory.whip; u.uGrade.value = Math.max(fxStory.grade, cine.k * 0.42);
     renderer.clear(); renderer.render(fxScene, fxCam);
   } else { renderer.clear(); renderWorld(); if (showVM) { renderer.clearDepth(); renderer.render(vmScene, vmCamera); } }
   updateLight(); wpRender(rdt);
   // auto-quality: drop to fast mode if the frame rate stays low
-  fpsAcc += rdt; fpsN++; if (fpsAcc > 2) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (fps < 28 && settings.quality === 'high' && state === 'play') { lowFpsT++; if (lowFpsT >= 3) { settings.quality = 'low'; syncChips(); applyQuality(); toast('Графика: быстрая'); } } else lowFpsT = 0; }
+  fpsAcc += rdt; fpsN++; if (fpsAcc > 2) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (fps < 28 && (settings.quality === 'high' || settings.quality === 'ultra') && state === 'play') { lowFpsT++; if (lowFpsT >= 3) { settings.quality = 'low'; syncChips(); applyQuality(); toast('Графика: быстрая'); } } else lowFpsT = 0; }
 }
 loadMap(settings.map); populateSandbox(); placePills(); syncChips(); syncCont(); buildWard(); applyLook(); buildGhost(); syncSecrets();
 $('loading').remove();
