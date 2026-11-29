@@ -29963,7 +29963,7 @@ function g4RzStare(H) {
   const E = H.eyes; if (!E) return; E.visible = true; E.children.forEach((e) => { e.material.depthTest = false; }); const P0 = camera.position.clone(), d0 = camera.getWorldDirection(new V3()), start = E.position.clone(), stareT = 9;
   g4RzMute(true); G4RZ.busy = true; let ph = 0;
   g4RzScene((dt, t) => {
-    if (t < stareT) { const k = Math.min(1, t / stareT), tgt = new V3(player.pos.x, E.position.y, player.pos.z), d = start.distanceTo(tgt); E.position.lerpVectors(start, tgt, Math.min(0.42, 0.42 * k * (d > 20 ? 1 : 0.6))); const sz = 1 + k * 0.9 + Math.sin(t * 6) * 0.06; const dk = Math.max(2, E.position.distanceTo(camera.position)) * 0.03; E.children.forEach((e, i) => { e.scale.set(dk * 1.3 * sz, dk * 0.85 * sz, 1); e.position.x = (i ? 1 : -1) * dk * 1.1; }); E.visible = Math.sin(t * 1.9 + H.ph) > -0.92 || t < 1; g4RzPlay('w', 0.75); }
+    if (t < stareT) { const k = Math.min(1, t / stareT), tgt = new V3(player.pos.x, E.position.y, player.pos.z), d = start.distanceTo(tgt); E.position.lerpVectors(start, tgt, Math.min(0.42, 0.42 * k * (d > 20 ? 1 : 0.6))); const sz = 1 + k * 0.9 + Math.sin(t * 6) * 0.06; const dk = Math.max(2, E.position.distanceTo(camera.position)) * 0.075; E.children.forEach((e, i) => { e.scale.set(dk * 1.3 * sz, dk * 0.85 * sz, 1); e.position.x = (i ? 1 : -1) * dk * 1.1; }); E.visible = Math.sin(t * 1.9 + H.ph) > -0.92 || t < 1; g4RzPlay('w', 0.75); }
     else { if (ph < 1) { ph = 1; E.visible = false; g4RzPlay('w', 0); } if (t > stareT + 1.8) g4CutEnd(); }
   }, (t) => {
     const eye = new V3(player.pos.x, player.pos.y + 1.55, player.pos.z), k = g4RzEase(t / 1.4), to = E.position.clone().sub(eye).normalize(), dir = d0.clone().lerp(to, k).normalize(), sw = 0.004 * (1 + t * 0.15);
