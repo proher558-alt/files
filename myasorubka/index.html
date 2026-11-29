@@ -29755,6 +29755,7 @@ function g4RzBuild() {
     g4Box(M.metal, (xa + xb) / 2, y + 0.98 - 0.0, B.z1 + 1.46, xb - xa, 0.05, 0.05, 0x7a7e86);
   }
   g4Box(M.glow, B.x1 + 0.3, 2.6, B.z1 + 0.8, 0.12, 0.12, 0.12, 0xff3a2a);
+  g4Box(M.plain, B.x1 + 0.06, 1.2, cz, 0.1, 2.4, 1.3, 0x3a0c10); g4Box(M.glow, B.x1 + 0.13, 2.65, cz, 0.04, 0.22, 1.0, 0x701018); g4Box(M.metal, B.x1 + 0.14, 1.1, cz + 0.45, 0.05, 0.08, 0.08, 0xc8b060);
   G4M.pois.rez_roof = { x: cx, z: cz, name: 'Крыша', ic: '🏢', hide: true };
   g4RzCafe();
 }
@@ -29928,9 +29929,9 @@ function g4RzDawn() {
 function g4RzCleanup() { g4RzVig(false); renderer.domElement.style.filter = ''; g4RzDrone(false); for (const o of G4RZ.objs) if (o.parent) o.parent.remove(o); G4RZ.objs = []; for (const n of G4RZ.act) { try { n.dispose(); } catch (e) {} const j = npcs.indexOf(n); if (j >= 0) npcs.splice(j, 1); const k = G4S.actors.indexOf(n); if (k >= 0) G4S.actors.splice(k, 1); } G4RZ.act = []; G4RZ.fig = null; G4RZ.gun = null; g4RzUi(null); G4RZ.musWant = { calm: 0, tense: 0 }; }
 /* ---------- тик: появление, свист, запуск ---------- */
 function g4RzTick(dt) {
-  if (!G4.playing || !G4.S) return; const S = G4.S; g4RzMusic(dt); if (G4RZ.in) { g4RzLights(G4RZ.t); return; }
+  if (!G4.playing || !G4.S) return; const S = G4.S; g4RzMusic(dt); if (G4RZ.in) { if (G4RZ.ret) g4RzRetTick(dt); else g4RzLights(G4RZ.t); return; }
   if (G4.cut || G4RZ.busy) return; S.rez = S.rez || { done: false, fails: 0 }; const B = G4RZ_B, p = player.pos, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, dist = Math.hypot(p.x - cx, p.z - cz), night = G4.tod >= 21.5 || G4.tod < 5;
-  if (S.rez.done) { if (G4RZ.fig) g4RzDespawn(); g4RzHaunt(dt, night); return; }
+  if (S.rez.done) { if (G4RZ.fig) g4RzDespawn(); g4RzHaunt(dt, night); g4RzMarksTick(dt, night); return; }
   if (night && dist < 110 && !G4RZ.fig && !VEH.in) g4RzSpawn(); if (G4RZ.fig && (!night || dist > 160)) g4RzDespawn();
   const n = G4RZ.fig; if (!n) { g4RzPlay('w', 0); return; }
   n.pos.y = B.H; n.root.position.y = B.H; const up = p.y > B.H - 1.2 && Math.abs(p.x - cx) < 9 && Math.abs(p.z - cz) < 9;
@@ -29938,7 +29939,7 @@ function g4RzTick(dt) {
   const dh = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); g4RzPlay('w', night && dh > 4.5 && dist < 90 ? clamp(1 - Math.max(0, dh - 6) / 85, 0, 1) * 0.9 : 0);
   if (up && dh < 3.4 && !VEH.in && player.hp > 0) g4RzStart();
 }
-function g4RzOff() { g4RzMute(false); if (G4RZ.hn && G4RZ.hn.eyes) g4RzHauntEnd(G4RZ.hn, false); G4RZ.hn = null; G4RZ.busy = false; G4RZ.in = false; if (G4.cut && G4.cut.tick && G4RZ.camFn) { G4.cut = null; story.rideCam = null; story.ride = null; } g4RzCleanup(); g4RzDespawn(); g4RzFxOff(); g4RzLightsOff(); g4RzAudOff(); G4RZ.camFn = null; try { g4Sub(); } catch (e) {} }
+function g4RzOff() { G4RZ.ret = false; G4RZ.gunProp = null; if (G4RZ.mk) { for (const o of G4RZ.mk.o) if (o && o.g.parent) o.g.parent.remove(o.g); G4RZ.mk = null; } g4RzMute(false); if (G4RZ.hn && G4RZ.hn.eyes) g4RzHauntEnd(G4RZ.hn, false); G4RZ.hn = null; G4RZ.busy = false; G4RZ.in = false; if (G4.cut && G4.cut.tick && G4RZ.camFn) { G4.cut = null; story.rideCam = null; story.ride = null; } g4RzCleanup(); g4RzDespawn(); g4RzFxOff(); g4RzLightsOff(); g4RzAudOff(); G4RZ.camFn = null; try { g4Sub(); } catch (e) {} }
 
 /* ---------- после секретки: свист, все звуки глохнут, камера на красные глаза ---------- */
 function g4RzMute(on) {
@@ -29972,6 +29973,58 @@ function g4RzStare(H) {
 }
 function g4RzHauntEnd(H, spook) {
   if (H.eyes) { if (H.eyes.parent) H.eyes.parent.remove(H.eyes); H.eyes = null; } g4RzPlay('w', 0); H.t = rand(70, 190); g4RzMute(false);
+}
+
+/* ===================== ЕЩЁ СЕКРЕТКИ: три метки, запертая дверь, возвращение в кафе ===================== */
+{ const _de = g4DecideEcon; g4DecideEcon = function (look) { const L = _de(look); try { for (const x of g4DecideRez(look)) L.push(x); } catch (e) { console.warn('rez decide', e); } return L; }; }
+const G4RZ_MK = [{ c: [[438, -232]], y: 8.4, n: 'на крыше' }, { c: [[-183, 14], [-200, 22], [-170, 20], [-190, 30]], y: 0, n: 'у мотеля «Закат»' }, { c: [[134, 4], [150, 4], [120, 6], [134, 14]], y: 0, n: 'у клуба «Неон»' }];
+function g4RzMarkPos(i) { const M = G4RZ_MK[i]; for (const [x, z] of M.c) if (i === 0 || g4FreeRect(x - 1, z - 1, x + 1, z + 1)) return { x, z, y: M.y }; return null; }
+function g4RzMarksTick(dt, night) {
+  const S = G4.S, R = S.rez; R.marks = R.marks || [0, 0, 0]; const M = G4RZ.mk || (G4RZ.mk = { o: [], pt: 0 });
+  if (!R.told && night) { R.told = 1; g4Msg('Неизвестный', 'Он оставил три метки: на крыше, у «Заката» и у «Неона». Слушай свист. Только ночью.'); }
+  if (R.marks.every((v) => v) && !R.cafeOpen) { R.cafeOpen = 1; g4Msg('Неизвестный', 'Кафе открыто. Дверь в стене той самой крыши. Входи, когда стемнеет.'); g4Sfx && g4Sfx('ding', 0.8); }
+  if (!R.told) return;
+  for (let i = 0; i < 3; i++) {
+    let o = M.o[i]; if (R.marks[i] || !night) { if (o) { if (o.g.parent) o.g.parent.remove(o.g); M.o[i] = null; } continue; }
+    if (!o) { const p = g4RzMarkPos(i); if (!p) { R.marks[i] = 1; continue; } const g = new THREE.Group(), ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.7, 28), new THREE.MeshBasicMaterial({ color: 0xaa1018, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring); for (const sd of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.soft, color: 0xff2a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sp.scale.set(0.3, 0.2, 1); sp.position.set(sd * 0.14, 1.5, 0); g.add(sp); } g.position.set(p.x, p.y, p.z); scene.add(g); o = M.o[i] = { g, p }; }
+  }
+  // свист слышно рядом с ближайшей меткой
+  let best = 1e9; for (let i = 0; i < 3; i++) { const o = M.o[i]; if (o) { best = Math.min(best, Math.hypot(o.p.x - player.pos.x, o.p.z - player.pos.z)); o.g.children[1].visible = o.g.children[2].visible = Math.sin(G4.time * 2 + i) > -0.9; } }
+  if (!(G4RZ.hn && G4RZ.hn.eyes)) g4RzPlay('w', best < 40 && night ? clamp(1 - best / 40, 0, 1) * 0.5 : 0);
+}
+function g4DecideRez(look) {
+  const L = [], S = G4.S; if (!S || !S.rez || !S.rez.done || VEH.in || G4.cut) return L; const R = S.rez, night = G4.tod >= 21.5 || G4.tod < 5, M = G4RZ.mk;
+  if (G4RZ.ret) { const T = G4_INT.cafe, y = G4_IY + 1;
+    if (!R.rev && G4RZ.gunProp) { const d = look(T.cx, y, T.cz - 0.1, 2.4); if (d >= 0) L.push({ d, D: { label: '🔫 E — взять револьвер Воскресителя', run() { g4RzTakeRev(); } } }); }
+    const d2 = look(T.cx + T.door[0], y, T.cz + T.door[1] - 0.6, 2.2); if (d2 >= 0) L.push({ d: d2, D: { label: '🚪 E — выйти из кафе', run() { g4RzRetOut(); } } });
+    return L; }
+  if (M) for (let i = 0; i < 3; i++) { const o = M.o[i]; if (!o || R.marks[i]) continue; const d = look(o.p.x, o.p.y + 1, o.p.z, 2.6); if (d >= 0) L.push({ d, D: { label: '👂 E — прислушаться к метке', run() { g4RzMarkUse(i); } } }); }
+  const B = G4RZ_B, cz = (B.z0 + B.z1) / 2, d3 = look(B.x1 + 0.9, 1.3, cz, 2.2);
+  if (d3 >= 0) L.push({ d: d3, D: { label: R.cafeOpen ? (night ? '🚪 E — войти в кафе «Полночь»' : '🚪 Дверь заперта до темноты') : '🔒 Дверь заперта. Свист ещё не позвал', run() { if (!R.cafeOpen) { toast('🔒 Заперто. Три метки ещё не услышаны'); return; } if (!night) { toast('🌙 Входите, когда стемнеет'); return; } g4RzRetIn(); } } });
+  return L;
+}
+function g4RzMarkUse(i) {
+  const S = G4.S, M = G4RZ.mk, o = M && M.o[i]; if (!o || G4.cut || G4RZ.busy) return; G4RZ.busy = true; g4RzMute(true); const E0 = new V3(player.pos.x, player.pos.y + 1.55, player.pos.z), tgt = new V3(o.p.x, o.p.y + 1.5, o.p.z);
+  g4RzScene((dt, t) => { o.g.children.forEach((c, k) => { if (k) { const z = 1 + t * 0.4; c.scale.set(0.3 * z, 0.2 * z, 1); c.visible = true; } }); g4RzPlay('w', 0.7); if (t > 4.2) { g4RzPlay('w', 0); if (t > 5.4) g4CutEnd(); } }, (t) => { const k = g4RzEase(t / 0.8), lp = tgt.clone(); camSet(E0.x + rand(-0.004, 0.004), E0.y, E0.z, lp.x, lp.y, lp.z); },
+    () => { g4RzMute(false); G4RZ.busy = false; S.rez.marks[i] = 1; const n = S.rez.marks.filter((v) => v).length; try { Sound.thud(0.9); flashScreen('rgba(120,0,0,.45)', 300); } catch (e) {} g4Card('МЕТКА ' + n + ' / 3', G4RZ_MK[i].n.toUpperCase(), 3); if (n === 3) toast('🔥 Все метки услышаны'); S.cash += 500; try { g4Tx(500, 'Метка Воскресителя'); } catch (e) {} });
+}
+function g4RzRetIn() {
+  const S = G4.S, T = G4_INT.cafe, y0 = G4_IY; if (G4.cut || G4RZ.busy || TS.wl.stars) { if (TS.wl.stars) toast('🚨 Сначала оторвитесь от полиции'); return; } G4RZ.busy = true; g4Fade(true); try { g4Sfx('clunk', 0.6); } catch (e) {}
+  later(0.7, () => { G4RZ.in = true; G4RZ.ret = true; G4RZ.busy = false; G4RZ.retT = 0; G4RZ.nextBo = 1e9; G4RZ.boEnd = 0; G4RZ.lean = 0; G4RZ.musWant = { calm: 0.7, tense: 0 }; player.pos.set(T.cx + T.door[0], y0 + 0.02, T.cz + T.door[1] - 1.4); player.vel.set(0, 0, 0); player.yaw = Math.PI; const g = g4RzRevolver(); g.position.set(T.cx, y0 + 0.83, T.cz - 0.1); g.lookAt(T.cx + 4, y0 + 0.83, T.cz + 0.5); G4RZ.gunProp = g; G4RZ.spooked = 0; G4.tod = 2.0; later(0.3, () => g4Fade(false)); g4Note('☕ Кафе «Полночь». Пусто. Слишком тихо.', 6); });
+}
+function g4RzRetTick(dt) {
+  G4RZ.retT += dt; const T = G4_INT.cafe; g4RzLights(Math.min(G4RZ.retT, 0.5) * 0 + 30); if (player.pos.y < G4_IY - 3) { player.pos.set(T.cx + T.door[0], G4_IY + 0.05, T.cz + T.door[1] - 1.4); player.vel.set(0, 0, 0); }
+  if (G4RZ.rev && !G4RZ.spooked && G4RZ.retT > G4RZ.rev + 2.5) { G4RZ.spooked = 1; g4RzRetScare(); }
+}
+function g4RzTakeRev() {
+  const S = G4.S; S.rez.rev = 1; if (G4RZ.gunProp && G4RZ.gunProp.parent) G4RZ.gunProp.parent.remove(G4RZ.gunProp); G4RZ.gunProp = null; S.cash += 9999; try { g4Tx(9999, 'Револьвер Воскресителя'); Sound.chime && Sound.chime(); } catch (e) {} toast('🔫 Револьвер Воскресителя. +$9999'); G4RZ.rev = G4RZ.retT; G4RZ.musWant = { calm: 0.4, tense: 0.5 };
+}
+function g4RzRetScare() {
+  const T = G4_INT.cafe, y0 = G4_IY; G4RZ.busy = true; g4RzMute(true); const E = new V3(T.cx, y0 + 1.1, T.cz - 3.2); const g = new THREE.Group(); for (const sd of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.soft, color: 0xff2a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, depthTest: false })); sp.scale.set(0.35, 0.23, 1); sp.position.set(sd * 0.16, 0, 0); g.add(sp); } g.position.copy(E); scene.add(g); const eye = new V3(player.pos.x, y0 + 1.55, player.pos.z);
+  g4RzScene((dt, t) => { g4RzPlay('w', 0.8); const k = Math.min(1, t / 6); g.position.lerpVectors(E, new V3(eye.x, y0 + 1.5, eye.z - 0.7), k * k); const z = 1 + k * 3; g.children.forEach((c, i) => { c.scale.set(0.35 * z, 0.23 * z, 1); c.position.x = (i ? 1 : -1) * 0.16 * z; }); if (t > 6.6) { g4RzPlay('w', 0); g.visible = false; if (t > 8) g4CutEnd(); } }, (t) => { camSet(eye.x, eye.y, eye.z, g.position.x, g.position.y, g.position.z); }, () => { if (g.parent) g.parent.remove(g); G4RZ.busy = false; g4RzMute(false); try { Sound.thud(1); Sound.boom(); flashScreen('rgba(160,0,0,.6)', 400); } catch (e) {} g4Card('ОН ВСЕГДА РЯДОМ', '', 3); G4RZ.musWant = { calm: 0.7, tense: 0 }; });
+}
+function g4RzRetOut() {
+  if (G4.cut || G4RZ.busy) return; G4RZ.busy = true; g4Fade(true); later(0.7, () => { const B = G4RZ_B, cz = (B.z0 + B.z1) / 2; G4RZ.in = false; G4RZ.ret = false; G4RZ.busy = false; if (G4RZ.gunProp && G4RZ.gunProp.parent) G4RZ.gunProp.parent.remove(G4RZ.gunProp); G4RZ.gunProp = null; g4RzLightsOff(); G4RZ.musWant = { calm: 0, tense: 0 }; player.pos.set(B.x1 + 2.2, 0.02, cz); player.vel.set(0, 0, 0); player.yaw = Math.PI / 2; G4.tod = Math.max(G4.tod, 0); later(0.3, () => g4Fade(false)); });
 }
 /* ===================== ГЛАВА 4 · ЕВА НА ПОДМОГЕ, ЖИВЫЕ ВОДИТЕЛИ, ТИХИЕ УБИЙСТВА =====================
    1) Способность Никодима «Ева на подмоге»: кнопка 💞 зовёт Еву (нужно доверие ≥ 20). Она прибегает и становится рядом;
