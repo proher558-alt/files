@@ -29717,7 +29717,7 @@ const G4RZ_SRC = { w: 'REZ_WHISTLE', calm: 'REZ_CALM', tense: 'REZ_TENSE' };
 function g4RzSnd(k) {
   let s = G4RZ.au[k]; if (s) return s; if (!Sound.ok || !Sound.ok() || !Sound.ctx || !window[G4RZ_SRC[k]]) return null; s = G4RZ.au[k] = { g: null, src: null, ready: false, v: 0 }; const c = Sound.ctx;
   try { const bin = atob(window[G4RZ_SRC[k]].split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-    c.decodeAudioData(u.buffer, (buf) => { if (G4RZ.au[k] !== s) return; const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(Sound.master); src.start(); s.g = g; s.src = src; s.ready = true; g.gain.setTargetAtTime(s.v, c.currentTime, 0.1); }, () => {}); } catch (e) {}
+    c.decodeAudioData(u.buffer, (buf) => { if (G4RZ.au[k] !== s) return; const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; src.loop = true; g.gain.value = 0; src.connect(g); g.connect(k === 'w' ? c.destination : Sound.master); src.start(); s.g = g; s.src = src; s.ready = true; g.gain.setTargetAtTime(s.v, c.currentTime, 0.1); }, () => {}); } catch (e) {}
   return s;
 }
 function g4RzPlay(k, v) { const s = g4RzSnd(k); if (!s) return; s.v = v; if (s.ready) { try { s.g.gain.setTargetAtTime(v, Sound.ctx.currentTime, 0.15); } catch (e) {} } }
@@ -29938,29 +29938,40 @@ function g4RzTick(dt) {
   const dh = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); g4RzPlay('w', night && dh > 4.5 && dist < 90 ? clamp(1 - Math.max(0, dh - 6) / 85, 0, 1) * 0.9 : 0);
   if (up && dh < 3.4 && !VEH.in && player.hp > 0) g4RzStart();
 }
-function g4RzOff() { if (G4RZ.hn && G4RZ.hn.eyes) g4RzHauntEnd(G4RZ.hn, false); G4RZ.hn = null; G4RZ.busy = false; G4RZ.in = false; if (G4.cut && G4.cut.tick && G4RZ.camFn) { G4.cut = null; story.rideCam = null; story.ride = null; } g4RzCleanup(); g4RzDespawn(); g4RzFxOff(); g4RzLightsOff(); g4RzAudOff(); G4RZ.camFn = null; try { g4Sub(); } catch (e) {} }
+function g4RzOff() { g4RzMute(false); if (G4RZ.hn && G4RZ.hn.eyes) g4RzHauntEnd(G4RZ.hn, false); G4RZ.hn = null; G4RZ.busy = false; G4RZ.in = false; if (G4.cut && G4.cut.tick && G4RZ.camFn) { G4.cut = null; story.rideCam = null; story.ride = null; } g4RzCleanup(); g4RzDespawn(); g4RzFxOff(); g4RzLightsOff(); g4RzAudOff(); G4RZ.camFn = null; try { g4Sub(); } catch (e) {} }
 
-/* ---------- после секретки: красные глаза и свист по ночам ---------- */
+/* ---------- после секретки: свист, все звуки глохнут, камера на красные глаза ---------- */
+function g4RzMute(on) {
+  try { const g = Sound.master && Sound.master.gain; if (!g || !Sound.ctx) return; const t = Sound.ctx.currentTime;
+    if (on) { if (G4RZ.mv == null) G4RZ.mv = g.value; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, 0.06); try { speechSynthesis.cancel(); } catch (e) {} }
+    else if (G4RZ.mv != null) { g.cancelScheduledValues(t); g.setTargetAtTime(G4RZ.mv, t, 0.12); G4RZ.mv = null; } } catch (e) {}
+}
 function g4RzHaunt(dt, night) {
-  const H = G4RZ.hn || (G4RZ.hn = { t: rand(45, 100), eyes: null, life: 0, look: 0 });
-  if (!night || G4.cut || G4RZ.in) { if (H.eyes) g4RzHauntEnd(H, false); return; }
+  const H = G4RZ.hn || (G4RZ.hn = { t: rand(45, 100), eyes: null, pre: 0 });
+  if (!night || G4.cut || G4RZ.in || VEH.in) { if (H.eyes) g4RzHauntEnd(H, false); return; }
   if (!H.eyes) { H.t -= dt; if (H.t <= 0) g4RzHauntStart(H); return; }
-  H.life -= dt; const f = camera.getWorldDirection(new V3()), d = H.eyes.position.clone().sub(camera.position), dist = d.length(); d.multiplyScalar(1 / Math.max(dist, 0.01)); const dot = d.dot(f), t = G4.time;
-  H.eyes.visible = Math.sin(t * 2.1 + H.ph) > -0.93; for (const e of H.eyes.children) { const k = 1 + Math.sin(t * 5) * 0.12; e.scale.set(0.34 * k, 0.22 * k, 1); }
-  g4RzPlay('w', clamp(1.1 - dist / 60, 0.12, 0.55));
-  if (dot > 0.965) H.look += dt; else H.look = Math.max(0, H.look - dt * 0.5);
-  if (H.look > 1.7 || dist < 9 || H.life <= 0) g4RzHauntEnd(H, H.look > 1.7 || dist < 9);
+  H.pre -= dt; g4RzPlay('w', clamp(0.12 + (3.2 - H.pre) * 0.16, 0.1, 0.65)); if (H.pre <= 0) g4RzStare(H);
 }
 function g4RzHauntStart(H) {
   const f = camera.getWorldDirection(new V3()), a0 = Math.atan2(f.x, f.z); let pos = null;
-  for (let i = 0; i < 10 && !pos; i++) { const a = a0 + rand(-0.9, 0.9), r = rand(28, 46), x = player.pos.x + Math.sin(a) * r, z = player.pos.z + Math.cos(a) * r; if (g4InWater(x, z)) continue; pos = new V3(x, pick([1.7, 2.2, 6.5]), z); }
+  for (let i = 0; i < 10 && !pos; i++) { const a = a0 + rand(-0.9, 0.9), r = rand(30, 46), x = player.pos.x + Math.sin(a) * r, z = player.pos.z + Math.cos(a) * r; if (g4InWater(x, z)) continue; pos = new V3(x, pick([1.8, 2.3, 6.5]), z); }
   if (!pos) { H.t = 30; return; }
   const g = new THREE.Group(); for (const sd of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.soft, color: 0xff2a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, fog: false })); sp.scale.set(0.34, 0.22, 1); sp.position.set(sd * 0.16, 0, 0); g.add(sp); }
-  g.position.copy(pos); scene.add(g); H.eyes = g; H.life = rand(10, 16); H.look = 0; H.ph = Math.random() * 6; try { Sound.thud(0.35); } catch (e) {} g4RzPlay('w', 0.15);
+  g.position.copy(pos); g.visible = false; scene.add(g); H.eyes = g; H.pre = 3.2; H.ph = Math.random() * 6; g4RzPlay('w', 0.12);
+}
+function g4RzStare(H) {
+  const E = H.eyes; if (!E) return; E.visible = true; const P0 = camera.position.clone(), d0 = camera.getWorldDirection(new V3()), start = E.position.clone(), stareT = 9;
+  g4RzMute(true); G4RZ.busy = true; let ph = 0;
+  g4RzScene((dt, t) => {
+    if (t < stareT) { const k = Math.min(1, t / stareT), tgt = new V3(player.pos.x, E.position.y, player.pos.z), d = start.distanceTo(tgt); E.position.lerpVectors(start, tgt, Math.min(0.42, 0.42 * k * (d > 20 ? 1 : 0.6))); const sz = 1 + k * 0.9 + Math.sin(t * 6) * 0.06; E.children.forEach((e) => e.scale.set(0.34 * sz, 0.22 * sz, 1)); E.visible = Math.sin(t * 1.9 + H.ph) > -0.92 || t < 1; g4RzPlay('w', 0.75); }
+    else { if (ph < 1) { ph = 1; E.visible = false; g4RzPlay('w', 0); } if (t > stareT + 1.8) g4CutEnd(); }
+  }, (t) => {
+    const eye = new V3(player.pos.x, player.pos.y + 1.55, player.pos.z), k = g4RzEase(t / 1.4), to = E.position.clone().sub(eye).normalize(), dir = d0.clone().lerp(to, k).normalize(), sw = 0.004 * (1 + t * 0.15);
+    const hold = ph < 1 ? E.position : eye.clone().addScaledVector(dir, 20); camSet(eye.x + rand(-sw, sw), eye.y + rand(-sw, sw), eye.z, hold.x, hold.y, hold.z);
+  }, () => { if (E.parent) E.parent.remove(E); H.eyes = null; H.t = rand(120, 240); G4RZ.busy = false; g4RzMute(false); try { Sound.thud(0.9); flashScreen('rgba(120,0,0,.4)', 320); } catch (e) {} });
 }
 function g4RzHauntEnd(H, spook) {
-  if (H.eyes) { if (H.eyes.parent) H.eyes.parent.remove(H.eyes); H.eyes = null; } g4RzPlay('w', 0); H.t = rand(70, 190);
-  if (spook) { try { Sound.thud(0.9); g4Sfx('hiss', 1); flashScreen('rgba(120,0,0,.35)', 260); } catch (e) {} }
+  if (H.eyes) { if (H.eyes.parent) H.eyes.parent.remove(H.eyes); H.eyes = null; } g4RzPlay('w', 0); H.t = rand(70, 190); g4RzMute(false);
 }
 /* ===================== ГЛАВА 4 · ЕВА НА ПОДМОГЕ, ЖИВЫЕ ВОДИТЕЛИ, ТИХИЕ УБИЙСТВА =====================
    1) Способность Никодима «Ева на подмоге»: кнопка 💞 зовёт Еву (нужно доверие ≥ 20). Она прибегает и становится рядом;
