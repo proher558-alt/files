@@ -29703,7 +29703,7 @@ window.REZ_TENSE = 'data:audio/mpeg;base64,SUQzBAAAAAACIVRYWFgAAAASAAADbWFqb3JfY
    Звуки (сжаты): 1 — свист, 2 — обычная музыка, 3 — напряжённая музыка (rez_audio.js). Один раз за сохранение. */
 const G4RZ_B = { x0: 432, x1: 444, z0: -238, z1: -226, H: 8.4 };
 G4_INT.cafe = { cx: -180, cz: -300, w: 16, d: 12, h: 3.6, exit: [0, 3], door: [5.5, 6], bed: null, stash: null, tv: null };
-const G4RZ = { fig: null, busy: false, in: false, t: 0, au: {}, mus: { calm: 0, tense: 0 }, fx: null, ui: null, objs: [], act: [], gun: null, R: null, said: {}, drum: 0, stage: '', lamps: 0 };
+const G4RZ = { nextBo: 4, boEnd: 0, nb: 0, lean: 0, vig: null, drone: null, hn: null, dustT: 0, fig: null, busy: false, in: false, t: 0, au: {}, mus: { calm: 0, tense: 0 }, fx: null, ui: null, objs: [], act: [], gun: null, R: null, said: {}, drum: 0, stage: '', lamps: 0 };
 const G4RZ_LINES = {
   wake: ['Проснулись? Наконец-то. Кофе остыл. Как и они.', 'Свити. Мелоди. Официанты. Видите, как тихо? Они так не хотели молчать.', 'Вы не умерли. Пока. Я протянул вас насквозь — но не для того, чтобы убить. Для того, чтобы сыграть.', 'В барабане пуля. Нажимаем по очереди. Кто останется — заберёт этот вечер. Гости ходят первыми.'],
   miss: ['Щёлк. Какая жалость.', 'Везёт. Это ненадолго.', 'Слышите? Это не барабан. Это вы.', 'Ещё одна пустая. Страшно?', 'Пустая… Ваши руки дрожат, гость.'],
@@ -29722,10 +29722,12 @@ function g4RzSnd(k) {
 }
 function g4RzPlay(k, v) { const s = g4RzSnd(k); if (!s) return; s.v = v; if (s.ready) { try { s.g.gain.setTargetAtTime(v, Sound.ctx.currentTime, 0.15); } catch (e) {} } }
 function g4RzMusic(dt) {
+  g4RzDrone(!!G4RZ.in);
   const M = G4RZ.mus, want = G4RZ.in ? G4RZ.musWant || { calm: 0, tense: 0 } : { calm: 0, tense: 0 };
   for (const k of ['calm', 'tense']) { M[k] += clamp((want[k] || 0) - M[k], -dt * 0.6, dt * 0.9); if (M[k] > 0.001 || G4RZ.au[k]) g4RzPlay(k, M[k]); }
 }
-function g4RzAudOff() { for (const k in G4RZ.au) { const s = G4RZ.au[k]; try { if (s.src) s.src.stop(); } catch (e) {} } G4RZ.au = {}; G4RZ.mus.calm = 0; G4RZ.mus.tense = 0; }
+function g4RzDrone(on) { try { if (on && !G4RZ.drone && Sound.ok && Sound.ok() && Sound.ctx) { const c = Sound.ctx, g = c.createGain(), a = c.createOscillator(), b = c.createOscillator(); a.type = 'sine'; b.type = 'sine'; a.frequency.value = 46; b.frequency.value = 49.5; g.gain.value = 0.0001; g.gain.setTargetAtTime(0.09, c.currentTime, 1.5); a.connect(g); b.connect(g); g.connect(Sound.master); a.start(); b.start(); G4RZ.drone = { a, b, g }; } else if (!on && G4RZ.drone) { const D = G4RZ.drone; G4RZ.drone = null; try { D.g.gain.setTargetAtTime(0.0001, Sound.ctx.currentTime, 0.2); D.a.stop(Sound.ctx.currentTime + 0.8); D.b.stop(Sound.ctx.currentTime + 0.8); } catch (e) {} } } catch (e) {} }
+function g4RzAudOff() { g4RzDrone(false); for (const k in G4RZ.au) { const s = G4RZ.au[k]; try { if (s.src) s.src.stop(); } catch (e) {} } G4RZ.au = {}; G4RZ.mus.calm = 0; G4RZ.mus.tense = 0; }
 function g4RzSay(who, txt) { g4Sub(who, txt); if (who) { try { speakAs(txt, 0.55, 0.8); } catch (e) {} } }
 function g4RzHeart(dt) { G4RZ.hb = (G4RZ.hb || 0) - dt; if (G4RZ.hb <= 0) { G4RZ.hb = G4RZ.tense ? 0.62 : 1.25; try { Sound.thud(G4RZ.tense ? 0.55 : 0.28); } catch (e) {} } }
 /* ---------- здание, лестница, кафе ---------- */
@@ -29782,7 +29784,7 @@ function g4RzCostume(n) {
   const pk = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 12), dark); pk.position.set(0, 0.2, -0.085); pk.rotation.x = -0.55; hood.add(pk);
   const vd = new THREE.Mesh(new THREE.SphereGeometry(0.118, 16, 12), blk); vd.position.set(0, -0.005, 0.045); vd.scale.set(0.96, 1.06, 0.92); hood.add(vd);
   const em = new THREE.MeshBasicMaterial({ color: 0xff3020 }); for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 8, 6), em); e.position.set(s * 0.04, 0.012, 0.135); e.scale.set(1.2, 0.7, 0.6); hood.add(e); }
-  H.children.forEach((c) => { if (c !== hood) c.visible = false; }); H.add(hood); n.g4rzHood = hood;
+  H.children.forEach((c) => { if (c !== hood) c.visible = false; }); H.add(hood); n.g4rzHood = hood; n.g4rzEyes = []; for (const sd of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.soft, color: 0xff2a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.set(0.1, 0.07, 1); sp.position.set(sd * 0.04, 0.012, 0.15); H.add(sp); n.g4rzEyes.push(sp); }
   const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.33, 1.3, 18, 1, true), new THREE.MeshBasicMaterial({ color: 0x07070a, side: THREE.DoubleSide })); robe.position.y = 0.78; n.root.add(robe); n.g4rzRobe = robe;
   const knife = (arm) => { const bx = P[arm].def && P[arm].def.box ? P[arm].def.box : [0.1, 0.3, 0.1], g = new THREE.Group(), bl = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.34, 0.05), new THREE.MeshStandardMaterial({ color: 0xcfd4dc, metalness: 0.9, roughness: 0.18, emissive: 0x30343c, emissiveIntensity: 0.4 })); bl.position.y = -0.2; g.add(bl); const hd = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.1, 0.03), std({ color: 0x1a0e08, roughness: 0.8 })); hd.position.y = -0.02; g.add(hd); g.position.y = -bx[1] / 2; P[arm].mesh.add(g); return g; };
   n.g4rzKn = [knife('lArmL'), knife('lArmR')]; if (G) G.sparkT = 1e9; const pl = new THREE.PointLight(0x7a8aff, 9, 7, 2); pl.position.set(0, 2.2, 0.8); n.root.add(pl); n.g4rzLight = pl;
@@ -29812,16 +29814,20 @@ function g4RzRevolver() {
 function g4RzLights(t) {
   if (!G4RZ.in) return; const T = G4_INT.cafe, y = G4_IY;
   if (!G4RZ.pl) { const mk = (col, i, d) => { const l = new THREE.PointLight(col, i, d, 2); scene.add(l); return l; }; G4RZ.pl = [mk(0xffd0a0, 120, 18), mk(0xff1a2a, 60, 16), mk(0x5a70ff, 55, 14), mk(0xffe8c8, 45, 12)]; }
-  const f = 0.82 + Math.sin(t * 17) * 0.1 + Math.sin(t * 5.3) * 0.08 + (Math.random() < 0.025 ? -0.45 : 0), P = G4RZ.pl;
-  P[0].position.set(T.cx, y + 2.6, T.cz + 0.5); P[0].intensity = 120 * f; P[1].position.set(T.cx + 6, y + 2.9, T.cz - 3.5); P[1].intensity = 60 + Math.sin(t * 2.4) * 25; P[2].position.set(T.cx - 6, y + 2.7, T.cz + 3); P[3].position.set(T.cx, y + 1.9, T.cz - 0.9);
+  if (t > G4RZ.nextBo) { G4RZ.boEnd = t + rand(0.3, 0.7); G4RZ.nextBo = t + rand(5, 9); G4RZ.nb++; G4RZ.lean = Math.min(0.42, G4RZ.lean + 0.07); try { g4Sfx('hiss', 0.9); Sound.thud(0.7); } catch (e) {} }
+  const dark = t < G4RZ.boEnd, R0 = G4RZ.fig; if (R0 && R0.g4rzEyes) for (const e of R0.g4rzEyes) { const k = dark ? 2.4 : 1 + Math.sin(t * 3) * 0.12; e.scale.set(0.1 * k, 0.07 * k, 1); }
+  const f = (dark ? 0 : 1) * (0.82 + Math.sin(t * 17) * 0.1 + Math.sin(t * 5.3) * 0.08 + (Math.random() < 0.025 ? -0.45 : 0)), P = G4RZ.pl;
+  P[0].position.set(T.cx, y + 2.6, T.cz + 0.5); P[0].intensity = 120 * f; P[1].position.set(T.cx + 6, y + 2.9, T.cz - 3.5); P[1].intensity = dark ? 0 : 60 + Math.sin(t * 2.4) * 25; P[2].position.set(T.cx - 6, y + 2.7, T.cz + 3); P[3].position.set(T.cx, y + 1.9, T.cz - 0.9); P[2].intensity = dark ? 0 : 55; P[3].intensity = dark ? 0 : 45;
   MAPS.coral.lamp[1] = 0; for (let i = 0; i < 4; i++) if (lamps[i]) { lamps[i].intensity = 0; lamps[i].position.set(0, -50, 0); }
-  hemi.intensity = 0.5; sun.intensity = 0.02; if (G4SKY && G4SKY.rain) G4SKY.rain.visible = false;
+  hemi.intensity = dark ? 0.02 : 0.42; sun.intensity = 0.01;
+  if (G4.time - G4RZ.dustT > 0.35) { G4RZ.dustT = G4.time; try { spawnSprite(TEX.soft, new V3(T.cx + rand(-6, 6), y + rand(0.5, 3), T.cz + rand(-4, 4)), { color: 0xbbaa99, size: 0.035, grow: 0, life: 3.5, vel: new V3(rand(-0.05, 0.05), rand(-0.02, 0.06), rand(-0.05, 0.05)) }); } catch (e) {} } if (G4SKY && G4SKY.rain) G4SKY.rain.visible = false;
   for (const C of G4M.chunks) if (C.m.visible && Math.hypot(C.x - player.pos.x, C.z - player.pos.z) > 80) C.m.visible = false;
 }
 function g4RzLightsOff() { if (G4RZ.pl) { for (const l of G4RZ.pl) { scene.remove(l); try { l.dispose && l.dispose(); } catch (e) {} } G4RZ.pl = null; } MAPS.coral.lamp[1] = 0; for (let i = 0; i < 4; i++) if (lamps[i]) lamps[i].position.set(0, -50, 0); }
 function g4RzBreath(t) { const R = G4RZ.fig; if (!R || !R.g4rzRobe) return; R.g4rzRobe.scale.set(1 + Math.sin(t * 1.5) * 0.012, 1 + Math.sin(t * 1.5 + 0.6) * 0.008, 1 + Math.sin(t * 1.5) * 0.012); if (R.g4rzHood) R.g4rzHood.rotation.z = Math.sin(t * 0.35) * 0.07; }
 /* ---------- сцена: общий каркас ---------- */
-function g4RzScene(tick, cam, onEnd) { G4RZ.t = 0; G4RZ.camFn = cam; G4.cut = { shots: [], i: 0, t: 0, done: onEnd, tick: (dt) => { G4RZ.t += dt; if (G4RZ.in) { try { g4RzMusic(dt); g4RzLights(G4RZ.t); g4RzHeart(dt); g4RzBreath(G4RZ.t); } catch (e) {} } try { tick(dt, G4RZ.t); } catch (e) { console.warn('rzscene', e); } } }; document.body.classList.add('g4-cut'); story.ride = () => { player.vel.set(0, 0, 0); }; story.rideCam = (dt) => { try { cam(G4RZ.t, dt || 0.016); } catch (e) {} }; }
+function g4RzScene(tick, cam, onEnd) { G4RZ.t = 0; G4RZ.camFn = cam; G4.cut = { shots: [], i: 0, t: 0, done: onEnd, tick: (dt) => { G4RZ.t += dt; if (G4RZ.in) { try { g4RzMusic(dt); g4RzLights(G4RZ.t); g4RzHeart(dt); g4RzBreath(G4RZ.t); } catch (e) {} } try { tick(dt, G4RZ.t); } catch (e) { console.warn('rzscene', e); } } }; document.body.classList.add('g4-cut'); story.ride = () => { player.vel.set(0, 0, 0); }; story.rideCam = (dt) => { try { cam(G4RZ.t, dt || 0.016); } catch (e) {} }; if (G4RZ.in) { renderer.domElement.style.filter = 'saturate(.5) contrast(1.2) brightness(1.08)'; g4RzVig(true); } }
+function g4RzVig(on) { let v = G4RZ.vig; if (!on) { if (v) v.style.display = 'none'; return; } if (!v) { v = G4RZ.vig = document.createElement('div'); v.style.cssText = 'position:fixed;inset:0;z-index:91;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 32%,rgba(60,0,0,.55) 78%,rgba(10,0,0,.92) 120%);animation:rzv 2.6s ease-in-out infinite'; document.body.appendChild(v); const c = document.createElement('style'); c.textContent = '@keyframes rzv{0%,100%{opacity:.7}50%{opacity:1}}'; document.head.appendChild(c); } v.style.display = 'block'; }
 const g4RzEase = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 /* ---------- сцена 1: удар ---------- */
 function g4RzStart() {
@@ -29847,12 +29853,12 @@ function g4RzActors() {
   const T = G4_INT.cafe, y0 = G4_IY, { cx, cz } = T, mk = (look, x, z, yaw, lie) => { const n = g4Actor(look, x, z, yaw); n.pos.y = y0; n.root.visible = true; n.root.rotation.order = 'YXZ'; if (lie) { n.g4lie = { x, z, yaw, y: y0 + 0.2 }; n.update = () => {}; n.animate = () => {}; n.g4anim = null; const P = n.parts, r = (a, b) => a + Math.random() * (b - a); try { P.uArmL.mesh.rotation.set(r(-0.5, 0.3), 0, r(0.4, 1.0)); P.uArmR.mesh.rotation.set(r(-0.5, 0.3), 0, -r(0.4, 1.0)); P.lArmL.mesh.rotation.set(r(-0.6, 0), 0, 0); P.lArmR.mesh.rotation.set(r(-0.6, 0), 0, 0); P.uLegL.mesh.rotation.set(r(-0.2, 0.15), 0, r(0.05, 0.3)); P.uLegR.mesh.rotation.set(r(-0.2, 0.15), 0, -r(0.05, 0.3)); P.head.mesh.rotation.set(0, r(-0.5, 0.5), r(-0.3, 0.3)); } catch (e) {} } G4RZ.act.push(n); return n; };
   const set = [['worker', cx - 5.0, cz - 3.0, 0.4], ['office', cx - 2.4, cz - 3.4, 2.0], ['street', cx + 5.2, cz - 2.4, 4.0], ['svity-street', cx + 3.3, cz + 3.3, 1.2], ['melodie', cx - 3.2, cz + 3.1, 5.0]];
   for (const [l, x, z, yw] of set) { const n = mk(l, x, z, yw, true); g4RzBlood(x, y0 + 0.03, z, rand(0.7, 1.1)); }
-  const R = mk('sirius', cx, cz - 1.15, 0, false); R.pose = 'sit'; R.poseDur = 1e9; R.g4rz = true; try { g4RzCostume(R); } catch (e) { console.warn(e); } R.g4anim = (h, T, tg, dt, t) => { const m = G4RZ.gunMode; if (m === 'rz_you') { tg('uArmR', -1.45, 0, -0.12); tg('lArmR', -0.1, 0, 0); tg('uArmL', -0.7, 0, 0.2); tg('lArmL', -0.8, 0, 0); tg('head', 0.0, 0, 0); } else if (m === 'rz_self') { tg('uArmR', -2.5, 0, -0.4); tg('lArmR', -1.9, 0, 0); tg('uArmL', -0.7, 0, 0.2); tg('lArmL', -0.8, 0, 0); tg('head', 0.05, 0, 0); } else { tg('uArmL', -0.85, 0, 0.18); tg('uArmR', -0.85, 0, -0.18); tg('lArmL', -0.9, 0, 0); tg('lArmR', -0.9, 0, 0); tg('head', 0.04 + Math.sin(t * 0.7) * 0.03, Math.sin(t * 0.4) * 0.18, Math.sin(t * 0.3) * 0.07); } return null; }; G4RZ.fig = R; return R;
+  const R = mk('sirius', cx, cz - 1.15, 0, false); R.pose = 'sit'; R.poseDur = 1e9; R.g4rz = true; try { g4RzCostume(R); } catch (e) { console.warn(e); } R.g4anim = (h, T, tg, dt, t) => { const m = G4RZ.gunMode; if (m === 'rz_you') { tg('uArmR', -1.45, 0, -0.12); tg('lArmR', -0.1, 0, 0); tg('uArmL', -0.7, 0, 0.2); tg('lArmL', -0.8, 0, 0); tg('head', 0.0, 0, 0); } else if (m === 'rz_self') { tg('uArmR', -2.5, 0, -0.4); tg('lArmR', -1.9, 0, 0); tg('uArmL', -0.7, 0, 0.2); tg('lArmL', -0.8, 0, 0); tg('head', 0.05, 0, 0); } else { tg('uArmL', -0.85, 0, 0.18); tg('uArmR', -0.85, 0, -0.18); tg('lArmL', -0.9, 0, 0); tg('lArmR', -0.9, 0, 0); tg('torso', G4RZ.lean * 0.7, 0, 0); tg('head', 0.04 + G4RZ.lean * 0.5 + Math.sin(t * 0.7) * 0.03, Math.sin(t * 0.4) * 0.18 * (1 - G4RZ.lean), Math.sin(t * 0.3) * 0.07 + G4RZ.lean * 0.3); } return null; }; G4RZ.fig = R; return R;
 }
 function g4RzLieTick() { for (const n of G4RZ.act) { const L = n.g4lie; if (!L) continue; n.pos.set(L.x, L.y, L.z); n.root.position.copy(n.pos); n.root.rotation.set(-Math.PI / 2, L.yaw, 0); n.speed = 0; } }
 function g4RzCafeStart() {
-  const S = G4.S, T = G4_INT.cafe, y0 = G4_IY, { cx, cz } = T; G4RZ.busy = true; G4RZ.in = true; G4RZ.fails = S.rez.fails || 0;
-  g4RzDespawnRoofOnly(); player.pos.set(cx + 0.1, y0 + 0.02, cz + 1.7); player.vel.set(0, 0, 0); player.yaw = Math.PI; G4.tod = 3.1; const R = g4RzActors(); G4RZ.gun = g4RzRevolver(); G4RZ.gunMode = 'table'; G4RZ.musWant = { calm: 0.55, tense: 0 };
+  const S = G4.S, T = G4_INT.cafe, y0 = G4_IY, { cx, cz } = T; G4RZ.busy = true; G4RZ.in = true; G4RZ.fails = S.rez.fails || 0; G4RZ.nextBo = 4; G4RZ.boEnd = 0; G4RZ.lean = 0; G4RZ.nb = 0;
+  g4RzDespawnRoofOnly(); player.pos.set(cx + 0.1, y0 + 0.02, cz + 1.7); player.vel.set(0, 0, 0); player.yaw = Math.PI; G4.tod = 3.1; const R = g4RzActors(); G4RZ.gun = g4RzRevolver(); G4RZ.gunMode = 'table'; G4RZ.musWant = { calm: 0, tense: 0.9 };
   const sp = (t, a, b) => g4RzEase((t - a) / (b - a)), L = G4RZ_LINES;
   const keys = [[0, [cx + 3.2, y0 + 0.3, cz + 1.0], [cx + 3.2, y0 + 3.2, cz - 0.5]], [2.5, [cx + 3.2, y0 + 0.35, cz + 1.0], [cx - 0.5, y0 + 2.9, cz - 1]], [4.2, [cx + 2.8, y0 + 0.5, cz + 1.4], [cx - 2.4, y0 + 0.2, cz - 3.4]], [6.2, [cx + 2.0, y0 + 0.7, cz + 1.6], [cx + 3.3, y0 + 0.25, cz + 3.3]], [8.2, [cx + 0.6, y0 + 0.8, cz + 1.9], [cx - 3.2, y0 + 0.25, cz + 3.1]], [10.2, [cx + 0.1, y0 + 1.0, cz + 1.9], [cx, y0 + 1.3, cz - 1.15]], [13.0, [cx + 0.1, y0 + 1.28, cz + 1.7], [cx, y0 + 1.25, cz - 1.2]]];
   const camAt = (t) => { let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++; const a = keys[i], b = keys[i + 1], k = g4RzEase((t - a[0]) / (b[0] - a[0])); const m = (p, q) => p + (q - p) * k; return [m(a[1][0], b[1][0]), m(a[1][1], b[1][1]), m(a[1][2], b[1][2]), m(a[2][0], b[2][0]), m(a[2][1], b[2][1]), m(a[2][2], b[2][2])]; };
@@ -29883,7 +29889,9 @@ function g4RzRoulette(R) {
   const load = (n) => { rz.ch = [0, 0, 0, 0, 0, 0]; let k = 0; while (k < n) { const i = Math.floor(Math.random() * 6); if (!rz.ch[i]) { rz.ch[i] = 1; k++; } } rz.pos = Math.floor(Math.random() * 6); }; load(1); G4RZ.R = rz; G4RZ.tense = false;
   const say = (txt) => { g4RzSay('Воскреситель', txt); };
   const ui = (msg) => { const my = rz.turn === 'p' && !rz.busy; g4RzUi(`<div class="l">${msg}</div><div class="i">🔴 пуль в барабане: <b>${rz.bullets}</b> из 6 · камеру не видно · ${G4RZ.fails ? 'попытка ' + (G4RZ.fails + 1) : 'первый раунд'}</div><div class="r"><button class="d" data-a="self" ${my ? '' : 'disabled'}>🔫 В себя</button><button class="d" data-a="him" ${my ? '' : 'disabled'}>🎯 В него</button><button data-a="spin" ${my ? '' : 'disabled'}>🔄 Прокрутить</button></div>`); const e = G4RZ.ui; for (const b of e.querySelectorAll('button')) b.onclick = () => { if (rz.turn !== 'p' || rz.busy) return; act(b.dataset.a); }; };
-  const next = (who) => { rz.turn = who; rz.busy = false; if (who === 'p') { G4RZ.gunMode = 'table'; G4RZ.tense = false; G4RZ.musWant = { calm: 0.2, tense: 0.85 }; ui('Ваш ход.'); } else { rz.busy = true; G4RZ.gunMode = 'table'; ui('<b>Воскреситель</b> думает…'); later(1.7, () => rezTurn()); } };
+  const taunts = ['Время идёт, гость.', 'Не тяните. Они ждут.', 'Слышите тиканье? Это ваше.', 'Рука дрожит. Хороший знак.', 'Тишина — моя любимая музыка.'];
+  const taunt = (g) => later(11, () => { if (rz.gen === g && rz.turn === 'p' && !rz.busy && G4RZ.R === rz) { say(pick(taunts)); taunt(g); } });
+  const next = (who) => { rz.turn = who; rz.busy = false; rz.gen = (rz.gen || 0) + 1; if (who === 'p') { taunt(rz.gen); G4RZ.gunMode = 'table'; G4RZ.tense = false; G4RZ.musWant = { calm: 0, tense: 0.9 }; ui('Ваш ход.'); } else { rz.busy = true; G4RZ.gunMode = 'table'; ui('<b>Воскреситель</b> думает…'); later(1.7, () => rezTurn()); } };
   const pull = (target, who) => {
     rz.busy = true; G4RZ.tense = true; G4RZ.gunMode = who === 'p' ? (target === 'self' ? 'self' : 'him') : (target === 'self' ? 'rz_self' : 'rz_you'); G4RZ.musWant = { calm: 0, tense: 1 }; try { g4Sfx('clunk', 0.7); Sound.click && Sound.click(900, 0.2); } catch (e) {}
     ui(who === 'p' ? (target === 'self' ? 'Вы подносите ствол к виску…' : 'Вы целитесь в Воскресителя…') : (target === 'self' ? '<b>Он</b> приставляет ствол к своему виску…' : '<b>Он</b> целится прямо в вас…'));
@@ -29894,7 +29902,7 @@ function g4RzRoulette(R) {
   };
   const bang = (target, who) => {
     const victimIsMe = (who === 'p' && target === 'self') || (who === 'r' && target === 'him'); try { Sound.shot('pistol', 1); Sound.boom(); flashScreen('#fff', 220); g4Sfx('kick', 1); } catch (e) {} G4RZ.musWant = { calm: 0, tense: 0 };
-    if (victimIsMe) { g4RzUi(null); g4RzFx(1, 0.9); g4Sub('', 'Выстрел.'); G4RZ.rtimer = 0; later(2.4, () => { g4Sub(); g4RzFx(1, 0); later(1.0, () => { G4.S.rez.fails = (G4.S.rez.fails || 0) + 1; G4RZ.fails = G4.S.rez.fails; load(1); rz.pulls = 0; rz.bullets = 1; g4RzFx(0.0, 0); say(pick(G4RZ_LINES.lose)); G4RZ.musWant = { calm: 0.55, tense: 0 }; later(3.6, () => next('p')); }); }); }
+    if (victimIsMe) { g4RzUi(null); g4RzFx(1, 0.9); g4Sub('', 'Выстрел.'); G4RZ.rtimer = 0; later(2.4, () => { g4Sub(); g4RzFx(1, 0); later(1.0, () => { G4.S.rez.fails = (G4.S.rez.fails || 0) + 1; G4RZ.fails = G4.S.rez.fails; load(1); rz.pulls = 0; rz.bullets = 1; g4RzFx(0.0, 0); say(pick(G4RZ_LINES.lose)); G4RZ.musWant = { calm: 0, tense: 0.9 }; later(3.6, () => next('p')); }); }); }
     else { g4RzUi(null); g4RzWin(R); }
   };
   const act = (a) => { if (a === 'spin') { rz.busy = true; G4RZ.spin = true; try { g4Sfx('rustle', 1); } catch (e) {} ui('Барабан крутится…'); later(1.5, () => { G4RZ.spin = false; rz.pos = Math.floor(Math.random() * 6); say(pick(G4RZ_LINES.spin)); later(0.8, () => next('r')); }); } else pull(a, 'p'); };
@@ -29917,12 +29925,12 @@ function g4RzDawn() {
   G4.tod = 5.4; player.pos.set(B.x1 - 3.5, B.H + 0.05, cz); player.vel.set(0, 0, 0); player.yaw = 0.6; player.hp = Math.max(24, Math.min(player.hp, 40)); S.cash += 6666; try { g4Tx(6666, 'Воскреситель проиграл'); } catch (e) {}
   g4RzFx(1, 0); later(0.4, () => { g4RzFxOff(); g4Fade(false); }); try { flashScreen('#fff', 900); } catch (e) {} g4Card('ВЫ ЖИВЫ', 'РАССВЕТ НА КРЫШЕ', 4); toast('🩸 Живот перебинтован чьими-то руками. +$6666'); g4Note('💀 <b>Секретка пройдена:</b> «Воскреситель в капюшоне». Он обещал вернуться…', 8); try { g4Save(false, true); } catch (e) {}
 }
-function g4RzCleanup() { for (const o of G4RZ.objs) if (o.parent) o.parent.remove(o); G4RZ.objs = []; for (const n of G4RZ.act) { try { n.dispose(); } catch (e) {} const j = npcs.indexOf(n); if (j >= 0) npcs.splice(j, 1); const k = G4S.actors.indexOf(n); if (k >= 0) G4S.actors.splice(k, 1); } G4RZ.act = []; G4RZ.fig = null; G4RZ.gun = null; g4RzUi(null); G4RZ.musWant = { calm: 0, tense: 0 }; }
+function g4RzCleanup() { g4RzVig(false); renderer.domElement.style.filter = ''; g4RzDrone(false); for (const o of G4RZ.objs) if (o.parent) o.parent.remove(o); G4RZ.objs = []; for (const n of G4RZ.act) { try { n.dispose(); } catch (e) {} const j = npcs.indexOf(n); if (j >= 0) npcs.splice(j, 1); const k = G4S.actors.indexOf(n); if (k >= 0) G4S.actors.splice(k, 1); } G4RZ.act = []; G4RZ.fig = null; G4RZ.gun = null; g4RzUi(null); G4RZ.musWant = { calm: 0, tense: 0 }; }
 /* ---------- тик: появление, свист, запуск ---------- */
 function g4RzTick(dt) {
   if (!G4.playing || !G4.S) return; const S = G4.S; g4RzMusic(dt); if (G4RZ.in) { g4RzLights(G4RZ.t); return; }
   if (G4.cut || G4RZ.busy) return; S.rez = S.rez || { done: false, fails: 0 }; const B = G4RZ_B, p = player.pos, cx = (B.x0 + B.x1) / 2, cz = (B.z0 + B.z1) / 2, dist = Math.hypot(p.x - cx, p.z - cz), night = G4.tod >= 21.5 || G4.tod < 5;
-  if (S.rez.done || G4.char !== 'nikodim' && G4.char !== 'makar' && false) { if (G4RZ.fig) g4RzDespawn(); return; }
+  if (S.rez.done) { if (G4RZ.fig) g4RzDespawn(); g4RzHaunt(dt, night); return; }
   if (night && dist < 110 && !G4RZ.fig && !VEH.in) g4RzSpawn(); if (G4RZ.fig && (!night || dist > 160)) g4RzDespawn();
   const n = G4RZ.fig; if (!n) { g4RzPlay('w', 0); return; }
   n.pos.y = B.H; n.root.position.y = B.H; const up = p.y > B.H - 1.2 && Math.abs(p.x - cx) < 9 && Math.abs(p.z - cz) < 9;
@@ -29930,7 +29938,30 @@ function g4RzTick(dt) {
   const dh = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); g4RzPlay('w', night && dh > 4.5 && dist < 90 ? clamp(1 - Math.max(0, dh - 6) / 85, 0, 1) * 0.9 : 0);
   if (up && dh < 3.4 && !VEH.in && player.hp > 0) g4RzStart();
 }
-function g4RzOff() { G4RZ.busy = false; G4RZ.in = false; if (G4.cut && G4.cut.tick && G4RZ.camFn) { G4.cut = null; story.rideCam = null; story.ride = null; } g4RzCleanup(); g4RzDespawn(); g4RzFxOff(); g4RzLightsOff(); g4RzAudOff(); G4RZ.camFn = null; try { g4Sub(); } catch (e) {} }
+function g4RzOff() { if (G4RZ.hn && G4RZ.hn.eyes) g4RzHauntEnd(G4RZ.hn, false); G4RZ.hn = null; G4RZ.busy = false; G4RZ.in = false; if (G4.cut && G4.cut.tick && G4RZ.camFn) { G4.cut = null; story.rideCam = null; story.ride = null; } g4RzCleanup(); g4RzDespawn(); g4RzFxOff(); g4RzLightsOff(); g4RzAudOff(); G4RZ.camFn = null; try { g4Sub(); } catch (e) {} }
+
+/* ---------- после секретки: красные глаза и свист по ночам ---------- */
+function g4RzHaunt(dt, night) {
+  const H = G4RZ.hn || (G4RZ.hn = { t: rand(45, 100), eyes: null, life: 0, look: 0 });
+  if (!night || G4.cut || G4RZ.in) { if (H.eyes) g4RzHauntEnd(H, false); return; }
+  if (!H.eyes) { H.t -= dt; if (H.t <= 0) g4RzHauntStart(H); return; }
+  H.life -= dt; const f = camera.getWorldDirection(new V3()), d = H.eyes.position.clone().sub(camera.position), dist = d.length(); d.multiplyScalar(1 / Math.max(dist, 0.01)); const dot = d.dot(f), t = G4.time;
+  H.eyes.visible = Math.sin(t * 2.1 + H.ph) > -0.93; for (const e of H.eyes.children) { const k = 1 + Math.sin(t * 5) * 0.12; e.scale.set(0.34 * k, 0.22 * k, 1); }
+  g4RzPlay('w', clamp(1.1 - dist / 60, 0.12, 0.55));
+  if (dot > 0.965) H.look += dt; else H.look = Math.max(0, H.look - dt * 0.5);
+  if (H.look > 1.7 || dist < 9 || H.life <= 0) g4RzHauntEnd(H, H.look > 1.7 || dist < 9);
+}
+function g4RzHauntStart(H) {
+  const f = camera.getWorldDirection(new V3()), a0 = Math.atan2(f.x, f.z); let pos = null;
+  for (let i = 0; i < 10 && !pos; i++) { const a = a0 + rand(-0.9, 0.9), r = rand(28, 46), x = player.pos.x + Math.sin(a) * r, z = player.pos.z + Math.cos(a) * r; if (g4InWater(x, z)) continue; pos = new V3(x, pick([1.7, 2.2, 6.5]), z); }
+  if (!pos) { H.t = 30; return; }
+  const g = new THREE.Group(); for (const sd of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.soft, color: 0xff2a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true })); sp.scale.set(0.34, 0.22, 1); sp.position.set(sd * 0.16, 0, 0); g.add(sp); }
+  g.position.copy(pos); scene.add(g); H.eyes = g; H.life = rand(10, 16); H.look = 0; H.ph = Math.random() * 6; try { Sound.thud(0.35); } catch (e) {} g4RzPlay('w', 0.15);
+}
+function g4RzHauntEnd(H, spook) {
+  if (H.eyes) { if (H.eyes.parent) H.eyes.parent.remove(H.eyes); H.eyes = null; } g4RzPlay('w', 0); H.t = rand(70, 190);
+  if (spook) { try { Sound.thud(0.9); g4Sfx('hiss', 1); flashScreen('rgba(120,0,0,.35)', 260); } catch (e) {} }
+}
 /* ===================== ГЛАВА 4 · ЕВА НА ПОДМОГЕ, ЖИВЫЕ ВОДИТЕЛИ, ТИХИЕ УБИЙСТВА =====================
    1) Способность Никодима «Ева на подмоге»: кнопка 💞 зовёт Еву (нужно доверие ≥ 20). Она прибегает и становится рядом;
       кнопка 🎯 — навести прицел на человека (в том числе водителя в машине) и отправить её устранить цель.
