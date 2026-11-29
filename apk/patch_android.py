@@ -13,6 +13,11 @@ if 'sensorLandscape' not in m:
     m = m.replace('android:allowBackup="true"', 'android:allowBackup="true"\n        android:largeHeap="true"\n        android:usesCleartextTraffic="false"')
     m = m.replace('<uses-permission android:name="android.permission.INTERNET" />', '<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />')
     open(mp, 'w', encoding='utf-8').write(m)
+# 1b. видимость службы синтеза речи (Android 11+), иначе голоса молчат
+m = open(mp, encoding='utf-8').read()
+if 'TTS_SERVICE' not in m:
+    m = m.replace('</manifest>', '    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n</manifest>')
+    open(mp, 'w', encoding='utf-8').write(m)
 # 2. полный экран + вырез
 sp = os.path.join(main, 'res', 'values', 'styles.xml'); s = open(sp, encoding='utf-8').read()
 if 'windowFullscreen' not in s:
