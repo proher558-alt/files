@@ -29954,13 +29954,13 @@ function g4RzHaunt(dt, night) {
 }
 function g4RzHauntStart(H) {
   const f = camera.getWorldDirection(new V3()), a0 = Math.atan2(f.x, f.z); let pos = null;
-  for (let i = 0; i < 10 && !pos; i++) { const a = a0 + rand(-0.9, 0.9), r = rand(30, 46), x = player.pos.x + Math.sin(a) * r, z = player.pos.z + Math.cos(a) * r; if (g4InWater(x, z)) continue; pos = new V3(x, pick([1.8, 2.3, 6.5]), z); }
-  if (!pos) { H.t = 30; return; }
+  for (let i = 0; i < 10 && !pos; i++) { const a = a0 + rand(-0.9, 0.9), r = rand(30, 46), x = player.pos.x + Math.sin(a) * r, z = player.pos.z + Math.cos(a) * r; if (g4InWater(x, z)) continue; const p = new V3(x, pick([1.8, 2.3, 6.5]), z); try { if (!losFrom(camera.position.clone(), p)) continue; } catch (e) {} pos = p; }
+  if (!pos) { H.t = 12; return; }
   const g = new THREE.Group(); for (const sd of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.soft, color: 0xff2a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, fog: false })); sp.scale.set(0.34, 0.22, 1); sp.position.set(sd * 0.16, 0, 0); g.add(sp); }
   g.position.copy(pos); g.visible = false; scene.add(g); H.eyes = g; H.pre = 3.2; H.ph = Math.random() * 6; g4RzPlay('w', 0.12);
 }
 function g4RzStare(H) {
-  const E = H.eyes; if (!E) return; E.visible = true; const P0 = camera.position.clone(), d0 = camera.getWorldDirection(new V3()), start = E.position.clone(), stareT = 9;
+  const E = H.eyes; if (!E) return; E.visible = true; E.children.forEach((e) => { e.material.depthTest = false; }); const P0 = camera.position.clone(), d0 = camera.getWorldDirection(new V3()), start = E.position.clone(), stareT = 9;
   g4RzMute(true); G4RZ.busy = true; let ph = 0;
   g4RzScene((dt, t) => {
     if (t < stareT) { const k = Math.min(1, t / stareT), tgt = new V3(player.pos.x, E.position.y, player.pos.z), d = start.distanceTo(tgt); E.position.lerpVectors(start, tgt, Math.min(0.42, 0.42 * k * (d > 20 ? 1 : 0.6))); const sz = 1 + k * 0.9 + Math.sin(t * 6) * 0.06; E.children.forEach((e) => e.scale.set(0.34 * sz, 0.22 * sz, 1)); E.visible = Math.sin(t * 1.9 + H.ph) > -0.92 || t < 1; g4RzPlay('w', 0.75); }
