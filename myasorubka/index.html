@@ -29954,8 +29954,8 @@ function g4RzHaunt(dt, night) {
 }
 function g4RzHauntStart(H) {
   const f = camera.getWorldDirection(new V3()), a0 = Math.atan2(f.x, f.z); let pos = null;
-  for (let i = 0; i < 10 && !pos; i++) { const a = a0 + rand(-0.9, 0.9), r = rand(30, 46), x = player.pos.x + Math.sin(a) * r, z = player.pos.z + Math.cos(a) * r; if (g4InWater(x, z)) continue; const p = new V3(x, pick([1.8, 2.3, 6.5]), z); try { if (!losFrom(camera.position.clone(), p)) continue; } catch (e) {} pos = p; }
-  if (!pos) { H.t = 12; return; }
+  for (let i = 0; i < 60 && !pos; i++) { const a = a0 + rand(-1.0, 1.0), r = rand(16, 44), x = player.pos.x + Math.sin(a) * r, z = player.pos.z + Math.cos(a) * r; if (g4InWater(x, z)) continue; const p = new V3(x, pick([1.8, 2.3, 6.5]), z); try { if (!losFrom(camera.position.clone(), p)) continue; } catch (e) {} pos = p; }
+  if (!pos) { H.t = 4; return; }
   const g = new THREE.Group(); for (const sd of [-1, 1]) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.soft, color: 0xff2a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: true, fog: false })); sp.scale.set(0.34, 0.22, 1); sp.position.set(sd * 0.16, 0, 0); g.add(sp); }
   g.position.copy(pos); g.visible = false; scene.add(g); H.eyes = g; H.pre = 3.2; H.ph = Math.random() * 6; g4RzPlay('w', 0.12);
 }
