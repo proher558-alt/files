@@ -29757,6 +29757,35 @@ function g4UiTick(dt) {
   g4NdLook(); try { g4NdEvaTick(dt); } catch (e) {}
 }
 function g4UiOff() { G4UI.cash = null; G4UI.col = ''; if (G4UI.loc) G4UI.loc.textContent = ''; }
+/* ===================== ГОЛОСА: банк заранее озвученных реплик =====================
+   Реплики героев озвучены нейросетью заранее (папка voices/ рядом с игрой в APK) и проигрываются вместо
+   синтеза речи. Если клипа для реплики нет (или игра открыта как один HTML-файл без папки voices) —
+   работает прежний синтез речи. Хеш реплики обязан совпадать с vb_hash() в apk/voices/gen_voices.py. */
+const VB = { man: null, cache: new Map(), cur: null, tok: 0, base: 'voices/' };
+function vbNorm(t) { return String(t || '').toLowerCase().replace(/[^a-zа-яё0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function vbHash(t) {
+  let h1 = 0x811c9dc5, h2 = (0x01000193 ^ 0xdeadbeef) >>> 0;
+  for (const b of new TextEncoder().encode(vbNorm(t))) { h1 = Math.imul(h1 ^ b, 0x01000193) >>> 0; h2 = Math.imul(h2 ^ b, 0x85ebca6b) >>> 0; h2 = (h2 ^ (h2 >>> 13)) >>> 0; }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+function vbStop() { VB.tok++; if (VB.cur) { try { VB.cur.stop(); } catch (e) {} VB.cur = null; } }
+function vbPlay(text, pitch) {
+  if (!VB.man || !text) return false; const h = vbHash(text); if (!VB.man[h]) return false;
+  if (!Sound.ok || !Sound.ok() || !Sound.ctx) return false;
+  const tok = ++VB.tok, c = Sound.ctx;
+  const start = (buf) => { if (tok !== VB.tok) return; try { if (VB.cur) VB.cur.stop(); } catch (e) {} const s = c.createBufferSource(), g = c.createGain(); s.buffer = buf; s.playbackRate.value = clamp(Math.pow(pitch || 1, 0.5), 0.88, 1.15); g.gain.value = 1; s.connect(g); g.connect(Sound.master); s.onended = () => { if (VB.cur === s) VB.cur = null; }; VB.cur = s; s.start(); };
+  const hit = VB.cache.get(h);
+  if (hit) { start(hit); return true; }
+  fetch(VB.base + h + '.m4a').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('нет клипа')))).then((ab) => new Promise((ok, no) => c.decodeAudioData(ab, ok, no))).then((buf) => { VB.cache.set(h, buf); start(buf); }).catch(() => { if (tok === VB.tok) { try { VB.man[h] = 0; } catch (e) {} } });
+  return true;
+}
+// подключаемся ко всем местам, где игра говорит вслух
+{ const _sa = speakAs; speakAs = function (text, pitch, rate) { if (vbPlay(text, pitch)) return; return _sa.apply(this, arguments); }; }
+{ const _sr = speakRU; speakRU = function (text) { if (vbPlay(text, 1)) return; return _sr.apply(this, arguments); }; }
+{ const _mv = makVoice; makVoice = function (who, txt, radio) { if (txt && settings.makVoice !== false && vbPlay(txt, 1)) return; return _mv.apply(this, arguments); }; }
+try { if (window.speechSynthesis && typeof speechSynthesis.cancel === 'function') { const _c = speechSynthesis.cancel.bind(speechSynthesis); speechSynthesis.cancel = function () { vbStop(); return _c(); }; } } catch (e) {}
+// список готовых клипов (рядом с игрой, только в APK)
+try { if (location.protocol !== 'file:') fetch(VB.base + 'index.json').then((r) => (r.ok ? r.json() : null)).then((m) => { if (m && typeof m === 'object') { VB.man = m; console.log('[голоса] готовых клипов: ' + Object.keys(m).length); } }).catch(() => {}); } catch (e) {}
 /* ----- the final screen of location 3 ----- */
 const D3_END = { pay: ['Новый должник', 'заплатили собой'], burn: ['Чистый лист', 'сожгли гроссбух'], law: ['Счёт закрыт', 'встречный иск'], '': ['Долг', '—'] };
 function d3Finish() {
