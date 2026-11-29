@@ -29238,7 +29238,7 @@ function g4NikSpawn() {
   G4NK.thugs = clips.map((c, i) => { const a = i / clips.length * Math.PI * 2 + 0.4, r = c === 'film' || c === 'taunt' ? 2.6 : 1.35, tx = x + Math.cos(a) * r, tz = z + Math.sin(a) * r; try { const n = mkNpc(pick(['street', 'worker']), tx, tz, 0, 'human'); n.pos.set(tx, 0, tz); n.g4thug = true; n.g4dp = rand(0, 1); n.yaw = Math.atan2(x - tx, z - tz); n.root.rotation.y = n.yaw; g4NpcClip(n, c, 99, { loop: true, face: { x, z } }); if (c === 'film') g4PhoneProp(n, true);
     n.g4onHit = () => { const N = G4NK.nik; if (!N) return; N.flinch = 0.8; N.hitLocal && N.hitLocal.set(rand(-1, 1), 0, rand(-1, 1)); if (N.pos.distanceTo(player.pos) < 30) Sound.thud && Sound.thud(0.3); if (Math.random() < 0.3) spawnSprite(TEX.soft, new V3(N.pos.x + rand(-0.3, 0.3), 0.25, N.pos.z + rand(-0.3, 0.3)), { color: 0xb8a890, size: rand(0.3, 0.6), grow: 1.5, life: 0.6, opacity: 0.5 }); };
     return n; } catch (e) { return null; } }).filter(Boolean);
-  G4NK.st = 'beat'; G4NK.t = 0; G4NK.sayT = 1; G4NK.warned = false; g4NikDoor(true);
+  G4NK.st = 'beat'; G4NK.t = 0; G4NK.sayT = 1; G4NK.warned = false;
 }
 function g4NikClear() {
   for (const n of [G4NK.nik, ...G4NK.thugs]) { if (!n) continue; try { n.dispose(); } catch (e) {} const i = npcs.indexOf(n); if (i >= 0) npcs.splice(i, 1); }
@@ -29410,7 +29410,7 @@ function g4NikTick(dt) {
   const tgt = G4NK.doorWant ? 1 : 0; G4NK.door += (tgt - G4NK.door) * Math.min(1, dt * 1.6); if (G4NK.doorM) { G4NK.doorM.position.y = G4NK.door * (G4NK_G.h - 1.3); G4NK.doorM.scale.y = 1 - G4NK.door * 0.75; }
   const G = G4NK_G, inside = p.x > G.x0 && p.x < G.x1 && p.z > G.z0 - 0.2 && p.z < G.z1 && p.y < 4; G4NK.inside = inside;
   if (g4NikDay()) { if (!G4NK.doorWant && !G4NK.st) g4NikDoor(true); }
-  else if (G4NK.doorWant && !inside && !G4NK.st && !G4NK.codeOpen) g4NikDoor(false);
+  else if (G4NK.doorWant && !inside && !G4NK.codeOpen) g4NikDoor(false); // ночью ворота закрыты, пока не введён код
   if (inside && !G4NK.doorWant) g4NikDoor(true); // внутри гаража ворота не закрываются: можно выйти
   if (G4NK.doorWant && !inside && !g4NikDay() && Math.hypot(p.x - G.dx, p.z - G.z0) > 28 && !(VEH.in && VEH.in.g4nik && Math.hypot(VEH.in.x - G.dx, VEH.in.z - G.z0) < 12)) { G4NK.codeOpen = false; g4NikDoor(false); }
   const near = Math.hypot(p.x - G.dx, p.z - (G.z0 + G.z1) / 2) < 30;
