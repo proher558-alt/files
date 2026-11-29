@@ -1,0 +1,66 @@
+name: Сборка APK
+
+# Запускается вручную (Actions → «Сборка APK» → Run workflow) или при изменении игры / папки apk.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'myasorubka/index.html'
+      - 'apk/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Зависимости Capacitor
+        working-directory: apk
+        run: npm install
+
+      - name: Копируем игру в www
+        working-directory: apk
+        run: python3 build_www.py
+
+      - name: Создаём Android-проект и донастраиваем его
+        working-directory: apk
+        run: |
+          npx cap add android
+          python3 patch_android.py
+          npx cap sync android
+          python3 patch_android.py
+
+      - name: Собираем APK (debug)
+        working-directory: apk/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Переименовываем
+        run: cp apk/android/app/build/outputs/apk/debug/app-debug.apk Myasorubka.apk
+
+      - name: APK как артефакт сборки
+        uses: actions/upload-artifact@v4
+        with:
+          name: Myasorubka-apk
+          path: Myasorubka.apk
+
+      - name: APK в «Releases» (ссылка для скачивания с телефона)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Мясорубка — последний APK
+          body: Автосборка. Скачайте Myasorubka.apk, разрешите установку из неизвестных источников и откройте файл.
+          prerelease: true
+          files: Myasorubka.apk

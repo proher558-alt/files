@@ -29560,7 +29560,12 @@ function addNikodimExtras(n) {
   if (!n || !n.parts || n.g4ndX) return; n.g4ndX = true; const head = n.parts.head && n.parts.head.mesh; if (!head) return;
   const gray = std({ color: 0xcfcfcf, roughness: 0.9, map: TEX.cloth }), cap = std({ color: 0xe07a1a, roughness: 0.75, map: TEX.cloth });
   const add = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; head.add(m); return m; };
-  try { add(RM.beard, gray, 0, 0, 0); add(RM.stache, gray, 0, -0.043, 0.112); add(RM.capDome, cap, 0, 0.012, 0); add(RM.capBill, cap, 0, 0.03, 0.105, -0.12); } catch (e) {}
+  try {
+    add(RM.beard, gray, 0, 0, 0); const lb = add(RM.beard, gray, 0, -0.045, 0.012); lb.scale.set(1.04, 1.35, 1.0); add(RM.stache, gray, 0, -0.043, 0.112); add(RM.capDome, cap, 0, 0.012, 0); add(RM.capBill, cap, 0, 0.03, 0.105, -0.12);
+    const gl = std({ color: 0x1a1a1e, roughness: 0.3, metalness: 0.6 }), lens = std({ color: 0x9ad8ff, roughness: 0.1, metalness: 0.8 });
+    for (const sd of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.025, 10), gl); r.rotation.x = Math.PI / 2; r.position.set(sd * 0.04, 0.075, 0.1); head.add(r); const l = new THREE.Mesh(new THREE.CircleGeometry(0.022, 10), lens); l.position.set(sd * 0.04, 0.075, 0.1135); head.add(l); }
+    const pel = n.parts.pelvis && n.parts.pelvis.mesh; if (pel) { const belt = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.04, 0.16), std({ color: 0x4a2f1a, roughness: 0.85 })); belt.position.set(0, 0.09, 0); pel.add(belt); const wr = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.17, 0.016), std({ color: 0xc8c8d0, metalness: 0.9, roughness: 0.3 })); wr.position.set(0.112, 0.0, 0.0); pel.add(wr); const wh = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 12), std({ color: 0xc8c8d0, metalness: 0.9, roughness: 0.3 })); wh.position.set(0.112, -0.1, 0); wh.rotation.y = Math.PI / 2; pel.add(wh); for (const x of [-0.06, 0.04]) { const bx = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.03), std({ color: 0x2a2a30, roughness: 0.8 })); bx.position.set(x, 0.04, 0.095); pel.add(bx); } }
+  } catch (e) {}
 }
 function g4NdLook() { for (const n of npcs) if (n.look && n.look.nikodim && !n.g4ndX) addNikodimExtras(n); if (avatar && avatar.look && avatar.look.nikodim && !avatar.g4ndX) addNikodimExtras(avatar); }
 /* ---------- мастерская «Закат-Сервис» ---------- */
@@ -29585,22 +29590,27 @@ function g4NdBuild() {
   G4M.pois.nikodim = { x: cx, z: bz + s * 8, name: 'Мастерская «Закат-Сервис» — дом Никодима', ic: '🔧', safe: 'nikodim', yaw: s === 1 ? 0 : Math.PI };
 }
 { const _ge2 = g4Elite; g4Elite = function () { _ge2(); try { g4NdBuild(); } catch (e) { console.warn('nikodim', e); } }; }
-/* ---------- вступление ---------- */
+/* ---------- вступление: флешбэк про Еву и Свити ---------- */
 function g4IntroNikodim(done) {
   const H = G4M.pois.nikodim, s = G4ND.s, ax = H.x, az = G4ND.bz + s * 5.4; G4.tod = 23.1; G4.weather = 'clear'; player.pos.set(H.x, 0, H.z);
-  try { Music.start('tender'); } catch (e) {}
+  try { Music.start('sad'); } catch (e) { try { Music.start('tender'); } catch (e2) {} }
   const n = g4Actor('nikodim', ax, az, s === 1 ? 0 : Math.PI);
-  const face = (t, dt) => { n.talkT = Math.max(n.talkT || 0, 0.3); };
+  const mk = (id, x, z, yaw, col) => { const C = makeCar(id, x, z, yaw, { col }); const i = VEH.list.indexOf(C); if (i >= 0) VEH.list.splice(i, 1); G4S.cars.push(C); return C; };
+  const pink = mk('sedan', ax - 6, az + s * 10, s === 1 ? -0.5 : Math.PI - 0.5, 0xff8ab8), orange = mk('pickup', ax + 6, az + s * 10, s === 1 ? 0.5 : Math.PI + 0.5, 0xc8641a);
   g4Cut([
     { dur: 4.4, enter() { g4Card('ГЛАВА 4', 'НИКОДИМ', 3.6); }, cam(t) { const k = g4Ease(t / 4.4); g4Cam(ax + lerp(15, 10, k), 3.2, az + s * lerp(20, 14, k), ax, 2.2, az - s * 2, 48); } },
-    { dur: 4.6, who: 'Никодим', txt: 'Третью ночь подряд кто-то сигналит под окнами. Город не спит. Я — тем более.', enter() { g4Talk(n, 4.4); }, cam(t) { g4Cam(ax + 0.9, 1.62, az + s * 2.3, ax, 1.55, az, 36); } },
-    { dur: 4.8, who: 'Никодим', txt: '«Закат-Сервис» работает до последнего клиента. Чиню всё: машины, моторы, иногда — людей. Реже.', enter() { g4Talk(n, 4.6); }, cam(t) { const k = g4Ease(t / 4.8); g4Cam(ax - 1.1 + k * 0.6, 1.58, az + s * 2.1, ax, 1.55, az, 34); } },
+    { dur: 4.6, txt: 'Три месяца назад. Ночной мост. Ева — племянница Никодима, гонщица-самоучка — и Свити, звезда сети, были лучшими подругами.', cam(t) { g4Cam(ax + lerp(-2, 2, t / 4.6), 2.2, az + s * 16, ax, 1.0, az + s * 10, 52); } },
+    { dur: 4.6, txt: 'Они гоняли на розовом седане наперегонки с рассветом и снимали это для эфира. Ева крутила руль. Свити — камеру.', cam(t) { g4Cam(pink.x + 3.6, 1.7, pink.z + s * 3, pink.x, 0.9, pink.z, 46); } },
+    { dur: 5, txt: 'На мосту отказали тормоза. Никто не пострадал, но Свити решила: виновата Ева. Ева решила: виноват Никодим, что чинил. Обе были правы и обе — нет.', cam(t) { g4Cam(orange.x - 3.6, 1.6, orange.z + s * 3, orange.x, 0.9, orange.z, 46); } },
+    { dur: 4.8, txt: 'Ева ушла в ночь. Оставила ключи от «Бегемота» и записку. Свити перестала отвечать на звонки — и каждую ночь смотрела старые клипы.', cam(t) { g4Cam(ax + 1, 1.7, az + s * 3.2, ax, 1.3, az, 40); } },
+    { dur: 4.6, who: 'Никодим', txt: 'Ева всегда говорила: если что-то сломалось — слушай. Вот и слушаю: Коралл-Сити звучит, как мотор без масла.', enter() { g4Talk(n, 4.4); }, cam(t) { g4Cam(ax + 0.9, 1.62, az + s * 2.3, ax, 1.55, az, 36); } },
+    { dur: 4.8, who: 'Никодим', txt: '«Закат-Сервис» работает до последнего клиента. Чиню всё: машины, моторы, иногда — людей. Реже. Себя — никогда.', enter() { g4Talk(n, 4.6); }, cam(t) { const k = g4Ease(t / 4.8); g4Cam(ax - 1.1 + k * 0.6, 1.58, az + s * 2.1, ax, 1.55, az, 34); } },
     { dur: 4.2, who: 'Никодим', txt: 'Ладно, Коралл-Сити. Давай по-хорошему. Только без гонок — у меня давление.', enter() { g4Talk(n, 4); }, cam(t) { g4Cam(ax + 2.4, 1.2, az + s * 3.4, ax, 1.6, az, 40); } },
-  ], () => { g4ActorsClear(); player.pos.set(H.x, 0, H.z); player.yaw = s === 1 ? 0 : Math.PI; G4.tod = 7.2; done(); later(6, () => g4Msg('Ник52', 'Никодим! Слышал, ты открылся. Нужны руки — загляни днём в мой гараж за «Эдемом».')); });
+  ], () => { g4ActorsClear(); player.pos.set(H.x, 0, H.z); player.yaw = s === 1 ? 0 : Math.PI; G4.tod = 7.2; done(); (G4.S.eva = G4.S.eva || { n: 0, t: 0 }); later(6, () => g4Msg('Ник52', 'Никодим! Слышал, ты открылся. Нужны руки — загляни днём в мой гараж за «Эдемом».')); later(40, () => g4Msg('Ева', 'Дядя Ник, я жива. Не ищи меня. Ключи от «Бегемота» не продавай.')); });
 }
 /* ---------- способность: «Золотые руки» ---------- */
 function g4NdDamaged(C) { if (!C || C.burnt || C.ai) return false; const lost = C.lost ? C.lost[0] + C.lost[1] + C.lost[2] + C.lost[3] : 0; return (C.hp !== undefined && C.hp < 98) || lost > 0 || (C.crushF || 0) > 0.05 || (C.crushR || 0) > 0.05; }
-function g4NdRepair(C) { C.hp = 100; if (C.lost) C.lost = [0, 0, 0, 0]; C.crushF = 0; C.crushR = 0; C.g4cough = 0; C.g4dry = false; try { vehSpec && (C.P = null); } catch (e) {} Sound.chime && Sound.chime(); g4Sfx('ding', 0.8); toast('🔧 Золотые руки: как новая'); }
+function g4NdRepair(C) { C.hp = 100; if (C.g4fuel !== undefined) C.g4fuel = Math.min(1, C.g4fuel + 0.25); if (C.lost) C.lost = [0, 0, 0, 0]; C.crushF = 0; C.crushR = 0; C.g4cough = 0; C.g4dry = false; try { vehSpec && (C.P = null); } catch (e) {} Sound.chime && Sound.chime(); g4Sfx('ding', 0.8); toast('🔧 Золотые руки: как новая'); }
 function g4DecideNd(look) {
   const L = []; if (G4.char !== 'nikodim' || VEH.in || G4A.fuel || G4A.vault) return L; const p = player.pos;
   let best = null, bd = 3.8; for (const C of VEH.list) { if (C.ai || C.burnt || C.g4sink || !g4NdDamaged(C)) continue; const d = Math.hypot(C.x - p.x, C.z - p.z); if (d < bd) { bd = d; best = C; } }
@@ -29629,6 +29639,44 @@ G4_MIS_FN.nk3 = {
   end(st) {} };
 /* ---------- заметки в телефоне: Никодим как собеседник ---------- */
 G4_CALL_LINES.nikodim = { hi: ['Мастерская. Слушаю.', 'Никодим. Что у вас сломалось?'], how: ['Работаю. Всё остальное подождёт.', 'Руки заняты — голова свободна. Нормально.'], come: ['Минуту. Только гайку докручу.', 'Еду. Не трогай ничего горячего.'], gone: ['Под капотом. Перезвоню.'] };
+
+/* ---------- мастерская: бесплатный ремонт, покраска и бак ---------- */
+const G4_ND_COL = [['🟠 Оранжевый «Закат»', 0xc8641a], ['🔵 Синий', 0x2a5ab8], ['⚫ Чёрный', 0x15151a], ['⚪ Белый', 0xeeeeee], ['🌿 Болотный', 0x4a6a3a]];
+function g4NdShop() {
+  const near = (() => { let b = null, bd = 25; for (const C of VEH.list) { if (C.ai || C.burnt || C.g4sink) continue; const d = Math.hypot(C.x - player.pos.x, C.z - player.pos.z); if (d < bd) { bd = d; b = C; } } return b; })();
+  const items = [{ id: 'fix', name: 'Починить машину', ic: '🔧', np: 1, desc: near ? `«${g4CarName(near)}» · состояние ${Math.round(near.hp)}%` : 'машины рядом нет', dis: !near }, { id: 'fuel', name: 'Залить полный бак', ic: '⛽', np: 1, desc: 'бесплатно — для своих', dis: !near }, ...G4_ND_COL.map(([n, c]) => ({ id: 'c' + c, name: 'Покраска: ' + n, ic: '🎨', np: 1, col: c, dis: !near }))];
+  g4ShopPanel('🔧 Закат-Сервис', 'Никодим для своих: всё бесплатно. Поставьте машину рядом с мастерской.', items, (o) => { if (!near) return; if (o.id === 'fix') g4NdRepair(near); else if (o.id === 'fuel') { near.g4fuel = 1; near.g4dry = false; g4Sfx('clunk', 0.8); toast('⛽ Бак полный'); } else if (o.col && near.paint) { near.paint.color.setHex(o.col); g4Sfx('hiss', 1); toast('🎨 Покрасили'); } g4ShopClose(); g4NdShop(); });
+}
+function g4DecideNdHome(look) { const L = []; if (G4.char !== 'nikodim' || VEH.in) return L; const H = G4M.pois.nikodim; if (!H) return L; const d = look(H.x, 1.2, H.z, 4); if (d >= 0) L.push({ d: d + 0.3, D: { label: '🔧 E — мастерская: ремонт, покраска, бак (бесплатно)', run() { g4NdShop(); } } }); return L; }
+{ const _de14 = g4DecideEcon; g4DecideEcon = function (look) { const L = _de14(look); try { for (const x of g4DecideNdHome(look)) L.push(x); } catch (e) { console.warn('nd home', e); } return L; }; }
+/* ---------- история Евы ---------- */
+G4_MIS.nikodim.push({ id: 'nk4', name: 'Ключ от Евы', desc: 'Ева оставила ключ и записку для Свити. Отвезите их в розовый домик на холмах и поговорите.', at: () => { const H = G4M.pois.nikodim; return H && { x: H.x + 10, z: H.z }; }, pay: 2500 });
+function g4NdEvaScene(done) {
+  const P = G4M.pois.svity; if (VEH.in) { try { vehExit(true); } catch (e) {} } const x = P.x, z = P.z + 3;
+  const sv = g4Actor('svity-street', x + 1.4, z, -Math.PI / 2), nk = g4Actor('nikodim', x - 1.4, z, Math.PI / 2);
+  g4Cut([
+    { dur: 4.2, who: 'Свити', txt: 'Никодим?.. Ты же дядя Евы.', enter() { g4Talk(sv, 4); }, cam() { g4Cam(x - 0.2, 1.55, z + 3.6, x, 1.5, z, 42); } },
+    { dur: 5, who: 'Никодим', txt: 'Она оставила ключи от «Бегемота» и твой розовый брелок. Сказала: пусть Свити решит, возвращаться ей или нет.', enter() { g4Talk(nk, 4.8); }, cam() { g4Cam(x + 1.2, 1.55, z + 3.2, x - 0.8, 1.5, z, 40); } },
+    { dur: 5, who: 'Свити', txt: 'Решит… Ева сорвала мне эфир, разбила мою машину и три месяца моей жизни. Я её ненавижу.', enter() { g4Talk(sv, 4.8); }, cam() { g4Cam(x - 1.2, 1.55, z + 3.2, x + 0.8, 1.5, z, 40); } },
+    { dur: 5.2, who: 'Свити', txt: 'И каждую ночь пересматриваю наш первый стрим. Ненавидеть и любить одного человека — так вообще бывает?', enter() { g4Talk(sv, 5); }, cam(t) { g4Cam(x - 0.8, 1.55, z + 2.4 - t * 0.05, x + 1.4, 1.5, z, 34); } },
+    { dur: 4.8, who: 'Никодим', txt: 'Бывает. Я тридцать лет так люблю один движок. Возьми ключ. Решишь — скажешь.', enter() { g4Talk(nk, 4.6); }, cam() { g4Cam(x + 0.8, 1.55, z + 2.6, x - 1.4, 1.5, z, 34); } },
+    { dur: 5, who: 'Свити', txt: 'Передай ей: пусть приезжает. Но если опять сорвёт эфир — чинить будешь мои нервы.', enter() { g4Talk(sv, 4.8); }, cam() { g4Cam(x - 1.0, 1.55, z + 3, x + 1.2, 1.5, z, 38); } },
+  ], () => { g4ActorsClear(); G4.S.eva = G4.S.eva || { n: 0, t: 0 }; G4.S.eva.key = 1; done(); later(4, () => g4Msg('Ева', 'Дядя Ник… Свити сказала «пусть приезжает»? Тогда я возвращаюсь. Ждите.')); });
+}
+G4_MIS_FN.nk4 = {
+  start(st) { const P = G4M.pois.svity; st.dest = { x: P.x, z: P.z + 3 }; g4Goal(st.dest.x, st.dest.z, '💌 Отвезите ключ и записку Евы Свити (розовый домик на холмах)'); },
+  tick(st, dt) { if (st.cut) return; g4Goal(st.dest.x, st.dest.z); const px = VEH.in ? VEH.in.x : player.pos.x, pz = VEH.in ? VEH.in.z : player.pos.z; if (Math.hypot(st.dest.x - px, st.dest.z - pz) < 9) { st.cut = 1; g4NdEvaScene(() => g4MisEnd(true)); } },
+  end(st) {} };
+// сообщения Евы и дневник Свити: оба героя живут этой историей
+const G4_EVA_MSG = ['Дядя Ник, я жива. Не ищи меня. Ключи от «Бегемота» не продавай.', 'Помнишь, как ты учил меня слушать мотор? Я до сих пор слышу его по ночам.', 'Если встретишь Свити — не говори, где я. Хотя… скажи, что я скучаю. Нет. Не говори.', 'Ладно. Говори.'];
+const G4_SV_DIARY = ['📝 Дневник Свити: «Ева. Ненавижу её за ту ночь на мосту. И ни с кем мне не было так весело».', '📝 «Опять листала наши старые клипы. Ненавижу, что смеюсь».', '📝 «Если Ева вернётся — я наору. А потом обниму. Наверное».'];
+G4_DUO_TXT.svity.push('Ева… не спрашивай. Я её ненавижу. И скучаю до слёз.', 'Видела розовый брелок в ящике. Ева дарила. Выбросить — рука не поднимается.');
+G4_DUO_TXT.nikodim.push('Ева звонила? Нет? Ну и ладно. Я не жду. Просто чайник не выключаю.');
+function g4NdEvaTick(dt) {
+  const S = G4.S; if (!S || G4.cut || TS.wl.stars) return; S.eva = S.eva || { n: 0, t: 0 }; S.eva.t += dt; if (S.eva.t < 360) return;
+  if (G4.char === 'nikodim' && S.eva.n < G4_EVA_MSG.length && S.intro) { S.eva.t = 0; g4Msg('Ева', G4_EVA_MSG[S.eva.n++]); }
+  else if (G4.char === 'svity' && S.eva.n < G4_SV_DIARY.length && S.intro) { S.eva.t = 0; g4Note(G4_SV_DIARY[S.eva.n++], 7); }
+}
 /* ===================== ГЛАВА 4 · ОБНОВЛЕНИЕ ИНТЕРФЕЙСА =====================
    Цвет героя на всём интерфейсе (миникарта, телефон, магазины, кнопки), стеклянные панели,
    шкалы здоровья/брони/фокуса с бликами и пульсом при низком здоровье, плашка района и погоды,
@@ -29687,7 +29735,7 @@ function g4UiTick(dt) {
   const moneyEl = G4H.el.querySelector('#g4TR .money'), cash = G4H.cash0;
   if (G4UI.cash === null) G4UI.cash = cash;
   if (cash !== G4UI.cash && moneyEl) { G4UI.cash = cash; moneyEl.classList.add('bump'); setTimeout(() => moneyEl.classList.remove('bump'), 260); }
-  g4NdLook();
+  g4NdLook(); try { g4NdEvaTick(dt); } catch (e) {}
 }
 function g4UiOff() { G4UI.cash = null; G4UI.col = ''; if (G4UI.loc) G4UI.loc.textContent = ''; }
 /* ----- the final screen of location 3 ----- */

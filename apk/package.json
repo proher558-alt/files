@@ -1,0 +1,19 @@
+{
+  "name": "myasorubka-apk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Мясорубка: Android-обёртка (Capacitor)",
+  "scripts": {
+    "www": "python3 build_www.py",
+    "android:add": "npx cap add android && python3 patch_android.py",
+    "sync": "npm run www && npx cap sync android && python3 patch_android.py",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
