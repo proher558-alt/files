@@ -6520,7 +6520,7 @@ const SV_COST = {
   cafe: { sleeves: 'long', shirt: 0xc49466, pants: 0x16151a }, stream: { sleeves: 'long', shirt: 0xff8ac4, pants: 0x1c1c24 }, bride: { sleeves: 'none', shirt: 0xf7f4ef, pants: 0xf7f4ef }, prison: { sleeves: 'short', shirt: 0xf26a12, pants: 0xf26a12 },
 };
 function applyLookKind(L, k) {
-  if (k === 'bottle' || k === 'blockhead' || k === 'nikodim') { applyNewLook(L, k); return; }
+  if (k === 'bottle' || k === 'blockhead' || k === 'nikodim' || k === 'eva') { applyNewLook(L, k); return; }
   if (k === 'noob') { applyNoobLook(L); return; }
   if (k === 'worker') { L.shirt = pick([0xff6a10, 0xffa000, 0xe85a0a]); L.pants = pick([0x2a3550, 0x3a3a38, 0x2c3a2a]); L.sleeves = 'long'; L.hardhat = pick([0xf2c200, 0xf2f2ee, 0xff7a00, 0xf2c200]); L.hair = null; }
   else if (k === 'office') { L.shirt = pick([0xe8eef4, 0xc8daf0, 0xf4f4f0, 0xd0d6dc, 0x9ab0c8]); L.pants = pick([0x1c1e22, 0x2a2d33, 0x22252c]); L.sleeves = 'long'; if (Math.random() < 0.6) L.tie = pick([0x7a1020, 0x1a2a5a, 0x111111, 0x2a4a2a]); }
@@ -17286,6 +17286,7 @@ function updLove(dt) {
 function applyNewLook(L, k) {
   if (k === 'bottle') { L.female = false; L.shirt = 0x16161a; L.pants = 0x2a2a2e; L.sleeves = 'short'; L.hair = hairMats[0]; L.hairStyle = 'short'; L.cap = false; L.helmet = false; L.bottle = true; L.prop = { height: 1.12, build: 1.0, arms: 0.9, legs: 0.85, head: 1.0 }; }
   else if (k === 'nikodim') { L.female = false; L.skin = 0xd8a07a; L.skinTex = TEX.skin; L.shirt = 0xe0701a; L.pants = 0x2a3a56; L.sleeves = 'long'; L.hair = hairMats[4]; L.hairStyle = 'short'; L.cap = false; L.helmet = false; L.nikodim = true; L.prop = { height: 1.0, build: 1.18, arms: 1.05, legs: 0.96, head: 1.0 }; }
+  else if (k === 'eva') { L.female = true; L.skin = 0xf0c6a6; L.skinTex = TEX.skin; L.shirt = 0x24242e; L.pants = 0x1c1c26; L.sleeves = 'long'; L.hair = hairMats[1]; L.hairStyle = 'short'; L.cap = false; L.helmet = false; L.eva = true; }
   else if (k === 'blockhead') { L.female = false; L.skin = 0xf2f2f2; L.skinTex = null; L.shirt = 0x4a7fb0; L.pants = 0xb8b8b8; L.sleeves = 'short'; L.hair = null; L.hairStyle = null; L.cap = false; L.helmet = false; L.blockcat = true; L.prop = { height: 1.5, build: 1.15, arms: 1.0, legs: 1.0, head: 1.0 }; }
 }
 function addBottleExtras(n) {
@@ -25911,7 +25912,7 @@ function startG4() {
 function g4Loading(on, txt) { let el = document.getElementById('g4Load'); if (!el) { el = document.createElement('div'); el.id = 'g4Load'; el.style.cssText = 'position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,#ff7ab0 0%,#7a3ad0 45%,#0a0a1a 100%);color:#fff;font-family:var(--ui)'; el.innerHTML = '<div style="font:900 clamp(30px,7vw,64px)/1 var(--ui);letter-spacing:.04em;text-shadow:0 0 24px #ff3aa0">КОРАЛЛ-СИТИ</div><div class="t" style="margin-top:14px;font:700 13px var(--ui);letter-spacing:.3em;opacity:.85"></div><div style="margin-top:18px;width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:40%;background:#fff;animation:g4ld 1s ease-in-out infinite"></i></div>'; document.body.appendChild(el); const css = document.createElement('style'); css.textContent = '@keyframes g4ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}'; document.head.appendChild(css); } el.querySelector('.t').textContent = txt || ''; el.style.display = on ? 'flex' : 'none'; }
 function g4Exit(toMenu = true) {
   if (G4.playing) g4Save(false);
-  G4.on = false; G4.playing = false; document.body.classList.remove('g4', 'g4-play', 'g4-cut'); try { g4HudOff(); } catch (e) {} try { g4LifeClear(); } catch (e) {} try { g4CrimeOff(); } catch (e) {} try { g4CharOff(); } catch (e) {} try { g4SelectOff(); } catch (e) {} try { g4StoryOff(); } catch (e) {} try { g4EconOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff, perfOff]) { try { f(); } catch (e) {} } MAK.hero = 'makar';
+  G4.on = false; G4.playing = false; document.body.classList.remove('g4', 'g4-play', 'g4-cut'); try { g4HudOff(); } catch (e) {} try { g4LifeClear(); } catch (e) {} try { g4CrimeOff(); } catch (e) {} try { g4CharOff(); } catch (e) {} try { g4SelectOff(); } catch (e) {} try { g4StoryOff(); } catch (e) {} try { g4EconOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4CrewOff, g4UiOff, perfOff]) { try { f(); } catch (e) {} } MAK.hero = 'makar';
   try { if (VEH.in) vehExit(true); } catch (e) {} story.ride = null; story.rideCam = null; story.fov = 0; worldTs = 1; G4.cut = null; renderer.domElement.style.filter = '';
   if (G4.view0 !== null) { settings.view = G4.view0; G4.view0 = null; } try { SFX.loopsOff && SFX.loopsOff(); SFX.rain && SFX.rain(0); } catch (e) {} g4SkyOff(); g4TsRestore();
   if (toMenu) { document.body.classList.remove('playing'); state = 'menu'; mode = 'sandbox'; try { loadMap('polygon'); } catch (e) {} $('menu').hidden = false; $('hud').hidden = false; $('resumeBtn').hidden = true; }
@@ -26003,7 +26004,7 @@ function updG4(dt) {
   try { g4EconTick && g4EconTick(dt); } catch (e) { console.warn('econ', e); }
   try { g4MissionTick && g4MissionTick(dt); } catch (e) { console.warn('mis', e); }
   try { g4HudTick && g4HudTick(dt); } catch (e) { console.warn('hud', e); }
-  for (const f of [g4DuoTick, g4TacticsTick, g4BoatTick, g4RadioTick, g4WorldTick, g4JobsTick, g4HeistTick, g4LoanTick, g4EliteTick, g4HandsTick, g4AnimTick, g4RentTick, g4NikTick, g4UiTick, perfTick]) { try { f(dt); } catch (e) { console.warn(f.name, e); } }
+  for (const f of [g4DuoTick, g4TacticsTick, g4BoatTick, g4RadioTick, g4WorldTick, g4JobsTick, g4HeistTick, g4LoanTick, g4EliteTick, g4HandsTick, g4AnimTick, g4RentTick, g4NikTick, g4CrewTick, g4UiTick, perfTick]) { try { f(dt); } catch (e) { console.warn(f.name, e); } }
   G4.saveT -= dt; if (G4.saveT <= 0) { G4.saveT = 60; g4Save(false, true); }
 }
 { const _um0 = updMons; updMons = function (dt) { if (mode === 'g4') { updG4(dt); return; } _um0(dt); }; }
@@ -26871,7 +26872,7 @@ function g4Switch(ch, slot) {
   if (VEH.in) vehExit(true); g4FocusOff(); const T = { t: 0, from, to };
   G4.cut = { kind: 'switch', tick(dt) { T.t += dt; const t = T.t; let x, y, z, lx, lz; if (t < 1.1) { const k = t / 1.1; x = from.x; z = from.z + 6 * (1 - k); y = lerp(3, 160, k * k); lx = from.x; lz = from.z; } else if (t < 2.4) { const k = (t - 1.1) / 1.3, e = k * k * (3 - 2 * k); x = lerp(from.x, to.x, e); z = lerp(from.z, to.z, e); y = 160; lx = x; lz = z; } else { const k = Math.min(1, (t - 2.4) / 1.1); x = to.x; z = to.z + 6 * k; y = lerp(160, 3, 1 - (1 - k) * (1 - k)); lx = to.x; lz = to.z; }
     camera.position.set(x, y, z + 0.01); camera.lookAt(lx, 0, lz); story.fov = 60; renderer.domElement.style.filter = t > 0.9 && t < 2.6 ? 'blur(1.5px) saturate(1.3)' : '';
-    if (t > 2.4 && !T.swapped) { T.swapped = true; G4.cut = null; story.rideCam = null; renderer.domElement.style.filter = ''; try { g4LifeClear(); g4CrimeOff(); g4CharOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff, perfOff]) { try { f(); } catch (e) {} } TS.wl.stars && tsWlClear(); g4Begin(ch, slot, !G4SAVE.chars[ch][slot]); } } };
+    if (t > 2.4 && !T.swapped) { T.swapped = true; G4.cut = null; story.rideCam = null; renderer.domElement.style.filter = ''; try { g4LifeClear(); g4CrimeOff(); g4CharOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4CrewOff, g4UiOff, perfOff]) { try { f(); } catch (e) {} } TS.wl.stars && tsWlClear(); g4Begin(ch, slot, !G4SAVE.chars[ch][slot]); } } };
   story.rideCam = () => {}; document.body.classList.add('g4-cut'); SFX.makWhoosh && SFX.makWhoosh(0.8);
 }
 /* ---------- оружие из сохранения ---------- */
@@ -29691,6 +29692,189 @@ G4_APP_FN.eva = () => {
     g4PhoneApp('eva'); }; } };
 };
 G4_APPS.push(['eva', '💞', 'Ева']);
+/* ===================== ГЛАВА 4 · ЕВА НА ПОДМОГЕ, ЖИВЫЕ ВОДИТЕЛИ, ТИХИЕ УБИЙСТВА =====================
+   1) Способность Никодима «Ева на подмоге»: кнопка 💞 зовёт Еву (нужно доверие ≥ 20). Она прибегает и становится рядом;
+      кнопка 🎯 — навести прицел на человека (в том числе водителя в машине) и отправить её устранить цель.
+      Ева ждёт, пока на цель никто не смотрит, стреляет из пистолета с глушителем и сама убирает тело.
+   2) В машинах трафика сидят настоящие люди (водитель и иногда пассажир). Убьёте водителя в поездке — с шансом машина
+      проедет ещё немного, и будет гудеть (голова на клаксоне); пассажиры выскочат, когда она встанет.
+   3) Убийство и драка без свидетелей не дают розыска: полиция не узнает, кто это сделал. Спрячьте тело
+      (багажник, вода, Ева) — не найдут вообще; найдут тело — полиция ищет «неизвестного», но звёзд не будет. */
+const G4CR = { occ: [], occT: 0, bodies: [], bodyT: 0, said: {}, eva: null, evaSt: '', evaT: 0, evaLife: 0, evaCd: 0, tgt: null, mark: null, wait: 0, btn: null, say: 0 };
+const _kw = new V3(), _kv = new V3(), _ku = new V3();
+function g4BodyPos(n) { const t = n.parts && n.parts.torso; return t && t.body ? t.body.position : n.pos; }
+/* ---------- кто видит ---------- */
+function g4Seen(pos, ignore = []) {
+  try { if (g4CopsSee(pos)) return true; } catch (e) {}
+  const P = _kw.set(pos.x, 1.2, pos.z);
+  const look = (p) => { if (!p || !p.alive || ignore.includes(p) || p.g4w && p.g4w.scared) return false; const d = Math.hypot(p.pos.x - P.x, p.pos.z - P.z); if (d > 30) return false; return d <= 5 || losFrom(headPos(p, _kv).clone(), P); };
+  for (const p of G4L.peds) { if (p.g4ped && p.g4ped.gang) continue; if (look(p)) return true; }
+  for (const n of G4CR.occ) if (look(n)) return true;
+  return false;
+}
+/* ---------- тихие убийства ---------- */
+{ const _cr = g4Crime; g4Crime = function (kind, pos, sev = 1) {
+  if ((kind === 'kill' || kind === 'assault') && G4.playing && G4.S && !G4.cut) { pos = pos || player.pos; if (!g4Seen(pos)) { g4Quiet(kind, pos); return; } }
+  return _cr(kind, pos, sev); }; }
+function g4Quiet(kind, pos) {
+  const S = G4.S; S.quiet = (S.quiet || 0) + 1;
+  if (kind === 'kill') { let best = null, bd = 3.2; for (const n of npcs) { if (n.state !== 'dead' && n.state !== 'limp' && n.alive !== false) continue; if (n.alive || n.g4gone || G4CR.bodies.some((e) => e.n === n)) continue; const b = g4BodyPos(n), d = Math.hypot(b.x - pos.x, b.z - pos.z); if (d < bd) { bd = d; best = n; } } if (best) G4CR.bodies.push({ n: best, t: 0 }); }
+  if (!G4CR.said.quiet) { G4CR.said.quiet = 1; g4Note('🤫 <b>Никто не видел.</b> Полиция не узнает, кто это. Спрячьте тело (багажник, вода) или просто уйдите — найдут не сразу', 6); }
+}
+function g4BodyTick(dt) {
+  G4CR.bodyT -= dt; if (G4CR.bodyT > 0) return; G4CR.bodyT = 1;
+  for (let i = G4CR.bodies.length - 1; i >= 0; i--) {
+    const e = G4CR.bodies[i], n = e.n; e.t++;
+    if (!n || n.disposed || n.g4gone || !n.root || !n.root.parent) { G4CR.bodies.splice(i, 1); if (!G4CR.said.clean) { G4CR.said.clean = 1; toast('🕳 Следов нет. Тела никто не найдёт'); } continue; }
+    const b = g4BodyPos(n);
+    if (g4InWater(b.x, b.z)) { n.g4gone = true; later(1.2, () => { try { n.dispose(); } catch (er) {} const j = npcs.indexOf(n); if (j >= 0) npcs.splice(j, 1); }); G4CR.bodies.splice(i, 1); toast('🌊 Тело ушло на дно'); continue; }
+    if (e.t > 900) { G4CR.bodies.splice(i, 1); continue; }
+    const P = _ku.set(b.x, 0.9, b.z);
+    for (const p of G4L.peds) { if (!p.alive || p.scripted || p.g4w || p.g4hostile || p.panic > 0.5 || (p.g4ped && p.g4ped.gang)) continue; const d = Math.hypot(p.pos.x - b.x, p.pos.z - b.z); if (d > 10) continue; if (d > 3 && !losFrom(headPos(p, _kv).clone(), P)) continue; g4BodyFound(e, p, i); break; }
+  }
+}
+function g4BodyFound(e, p, i) {
+  G4CR.bodies.splice(i, 1); p.panic = 12; try { tsSay && tsSay(tsWhoOf(p), pick(['Господи! Тут труп!', 'Помогите! Тело!', 'Кто-то убит! Звоните в полицию!']), 2.6, tsVoiceOf(p)); } catch (er) {}
+  const b = g4BodyPos(e.n), D = g4District(b.x, b.z).id; G4C.hot[D] = Math.min(1, (G4C.hot[D] || 0) + 0.2); G4.S.found = G4.S.found || {}; G4.S.bodiesFound = (G4.S.bodiesFound || 0) + 1;
+  toast('🔎 Нашли тело. Полиция ищет неизвестного — вас не знают'); g4Sfx && g4Sfx('ding', 0.6);
+}
+/* ---------- настоящие люди в машинах ---------- */
+function g4OccCap() { return Math.max(2, Math.round(6 * perfK())); }
+function g4OccSeat(C, side, role, out) { const S = C.S, lz = ((S.cz0 ?? -1) + (S.cz1 ?? 0.7)) / 2 + 0.22, lx = side * Math.min(0.46, S.W * 0.24); vehToWorld(C, lx, lz, out); return out; }
+function g4OccAttach(C) {
+  const roles = [['driver', -1]]; if (Math.random() < 0.35 && C.S.W > 1.6) roles.push(['pass', 1]); C._occ = [];
+  for (const [role, side] of roles) {
+    if (G4CR.occ.filter((n) => n.alive).length >= g4OccCap()) break; let n; try { n = mkNpc(pick(['street', 'worker', 'office']), C.x, C.z, C.yaw, 'human'); } catch (e) { continue; }
+    n.scripted = true; n.pose = 'sit'; n.poseDur = 1e9; n.poseRate = 1000; n.animate(0.02); n.poseRate = 8; n.g4occ = { C, role, side }; C._occ.push(n); G4CR.occ.push(n); g4OccSync(n);
+  }
+}
+function g4OccSync(n) { const O = n.g4occ, C = O.C; g4OccSeat(C, O.side, O.role, _kw); n.pos.set(C.x + _kw.x, (C.y || 0) + 0.02, C.z + _kw.z); n.yaw = C.yaw; n.speed = 0; n.root.position.copy(n.pos); n.root.rotation.set(0, C.yaw, 0); }
+function g4OccRemove(n, kill) { const i = G4CR.occ.indexOf(n); if (i >= 0) G4CR.occ.splice(i, 1); const C = n.g4occ && n.g4occ.C; if (C && C._occ) C._occ = C._occ.filter((x) => x !== n); n.g4occ = null; if (kill) { try { n.dispose(); } catch (e) {} const j = npcs.indexOf(n); if (j >= 0) npcs.splice(j, 1); } }
+function g4OccRelease(C, n, swim) {
+  g4OccRemove(n, false); const side = n.g4occ ? n.g4occ.side : -1; vehToWorld(C, -(C.S.W / 2 + 0.7), 0.3, _kw); const x = C.x + _kw.x, z = C.z + _kw.z;
+  n.scripted = false; n.pose = 'stand'; n.poseDur = 0; n.poseRate = 14; n.pos.set(x, swim ? -1.2 : 0, z); n.panic = 14; n.g4ped = { ring: null, idx: 0, dir: 1, drv: true }; if (!G4L.peds.includes(n)) G4L.peds.push(n);
+  if (Math.random() < 0.6) later(0.4, () => { if (n.alive) try { tsSay && tsSay(tsWhoOf(n), pick(['Эй!', 'Куда?!', 'Мою машину!', 'Помогите!']), 1.8, tsVoiceOf(n)); } catch (e) {} });
+}
+{ const _do = g4DriverOut; g4DriverOut = function (C, swim) {
+  if (C._occ && C._occ.length) { const d = C._occ.find((o) => o.g4occ && o.g4occ.role === 'driver' && o.alive); if (d) { C.g4drv = false; for (const o of C._occ.slice()) if (o.alive) g4OccRelease(C, o, swim); return d; } }
+  return _do.call(this, C, swim); }; }
+function g4OccDeath(C, n) {
+  const A = C.ai, role = n.g4occ && n.g4occ.role, rest = (C._occ || []).filter((o) => o !== n && o.alive);
+  g4OccRemove(n, false); n.g4occ = null; // тело дальше падает само
+  if (role === 'driver' && A) {
+    C.g4drv = false; A.panic = 0;
+    if (Math.random() < 0.62) { A.coast = rand(2.8, 5.8); A.coastSt = rand(-0.07, 0.07); C.g4horn = G4.time + rand(10, 16); } else { A.dead = true; C.g4horn = G4.time + rand(2, 4); }
+  } else if (A) { A.panic = Math.max(A.panic || 0, 5); }
+  for (const o of rest) o.g4occExit = true;
+}
+function g4OccTick(dt) {
+  G4CR.occT -= dt;
+  for (let i = G4CR.occ.length - 1; i >= 0; i--) {
+    const n = G4CR.occ[i], O = n.g4occ; if (!O) { G4CR.occ.splice(i, 1); continue; } const C = O.C;
+    if (!VEH.list.includes(C) || C.g4sink) { if (n.alive) g4OccRemove(n, true); else G4CR.occ.splice(i, 1); continue; }
+    if (!n.alive) { g4OccDeath(C, n); continue; }
+    if (C.burnt) { try { n.die('explosion'); } catch (e) {} continue; }
+    if (Math.hypot(C.x - player.pos.x, C.z - player.pos.z) > 80 && C !== VEH.in) { g4OccRemove(n, true); continue; }
+    g4OccSync(n);
+    if (n.g4occExit && Math.hypot(C.vx || 0, C.vz || 0) < 2.5) { n.g4occExit = false; g4OccRelease(C, n); }
+  }
+  for (const C of VEH.list) { if (C.g4horn && G4.time < C.g4horn && !C.burnt) { C._hn = (C._hn || 0) - dt; if (C._hn <= 0) { C._hn = 0.46; try { g4Horn(C.x, C.z, 0.9); } catch (e) {} } } }
+  if (G4CR.occT > 0) return; G4CR.occT = 0.6;
+  for (const C of VEH.list) { if (!C.g4traffic || !C.g4drv || C._occ || C.g4sink || C.burnt || C === VEH.in || !C.ai) continue; if (Math.hypot(C.x - player.pos.x, C.z - player.pos.z) < 62) { g4OccAttach(C); break; } }
+}
+/* ---------- Ева: внешность, оружие, движения ---------- */
+G4_CLIP.aim = (k, C, h, T, tg) => { tg('uLegL', -0.12, 0, 0.1); tg('uLegR', 0.1, 0, -0.1); tg('lLegL', 0.12, 0, 0); tg('lLegR', 0.1, 0, 0); tg('torso', 0.05, -0.18, 0); tg('head', 0.04, -0.15, 0); tg('uArmR', -1.52, 0, -0.08); tg('lArmR', -0.08, 0, 0); tg('uArmL', -1.3, 0.2, 0.35); tg('lArmL', -1.0, 0, 0); return { py: 1, prx: 0.03, pry: -0.18, prz: 0, rate: 16 }; };
+function g4EvaGun(n) {
+  const la = n.parts && n.parts.lArmR; if (!la || n.g4gunE) return; const gm = tsgPistol(); gm.rotation.y = Math.PI; gm.position.set(0, -0.03, 0.08);
+  const sil = new THREE.Mesh(new THREE.CylinderGeometry(0.0165, 0.0165, 0.17, 12), new THREE.MeshStandardMaterial({ color: 0x0c0c10, metalness: 0.6, roughness: 0.3 })); sil.rotation.x = Math.PI / 2; sil.position.set(0, 0.052, -0.23); gm.add(sil); la.mesh.add(gm); n.g4gunE = gm;
+}
+function g4EvaSay(t, d = 2.4) { try { tsSay && tsSay('Ева', t, d, { p: 1.18, r: 1.05 }); } catch (e) {} }
+function g4EvaSpawnPoint() { const p = player.pos; for (let i = 0; i < 14; i++) { const a = rand(0, 6.28), x = p.x + Math.cos(a) * 36, z = p.z + Math.sin(a) * 36; if (g4InWater(x, z)) continue; const q = new V3(x, 0, z), Q = q.clone(); pushOutAABBs(Q, 0.5, 0); if (Q.distanceTo(q) < 0.1) return q; } return new V3(p.x + 30, 0, p.z); }
+function g4EvaCall() {
+  if (G4.char !== 'nikodim' || !G4.playing || G4.cut) return; const E = g4EvaState();
+  if (G4CR.eva) { if (G4CR.evaSt === 'ready') g4EvaMark(); else toast('💞 Ева уже занята'); return; }
+  if (G4CR.evaCd > 0) { toast(`💞 Ева отдыхает ещё ${Math.ceil(G4CR.evaCd)} с`); return; }
+  if (E.trust < 20) { g4Msg('Ева', 'Не сейчас, Ник. Сначала разберись с нами.'); toast('💔 Ева не придёт: доверие слишком низкое'); return; }
+  const q = g4EvaSpawnPoint(); let n; try { n = mkNpc('eva', q.x, q.z, 0, 'human'); } catch (e) { return; }
+  n.scripted = true; n.protect = true; n.ally = true; n.pos.set(q.x, 0, q.z); n.root.position.copy(n.pos); g4EvaGun(n); G4CR.eva = n; G4CR.evaSt = 'coming'; G4CR.evaT = 0; G4CR.evaLife = 150; G4CR.tgt = null;
+  g4Msg('Ева', pick(['Уже бегу, Ник.', 'Минута. Держись.', 'Еду. Кого убираем?'])); banner('💞 ЕВА В ПУТИ', 'Через несколько секунд она рядом'); g4Sfx && g4Sfx('ding', 0.7);
+}
+function g4EvaMark() {
+  const tgt = g4EvaPick(); if (!tgt) { toast('🎯 Наведите прицел на человека и нажмите снова'); return; }
+  if (G4CR.mark && G4CR.mark.parent) G4CR.mark.parent.remove(G4CR.mark);
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.34, 4), new THREE.MeshBasicMaterial({ color: 0xff2a3a })); m.rotation.x = Math.PI; m.position.set(0, 2.25, 0); tgt.root.add(m); G4CR.mark = m;
+  G4CR.tgt = tgt; G4CR.evaSt = 'go'; G4CR.wait = 0; g4EvaSay(pick(['Поняла. Работаю.', 'Ага, вижу. Без шума.', 'Принято, Ник.']), 2); g4Sfx && g4Sfx('clunk', 0.5);
+}
+function g4EvaPick() {
+  const cf = camera.getWorldDirection(new V3()), cp = camera.position; let best = null, ba = 0.975;
+  const list = [...G4L.peds, ...G4CR.occ];
+  for (const n of list) { if (!n.alive || n === G4CR.eva || n.tsCop || n.bankRole === 'guard' || n.g4partner || n.ally) continue; const hp = _kv.set(n.pos.x, n.pos.y + 1.1, n.pos.z).sub(cp), d = hp.length(); if (d > 60 || d < 2) continue; const dot = hp.multiplyScalar(1 / d).dot(cf); if (dot > ba) { ba = dot; best = n; } }
+  return best;
+}
+function g4EvaBody(n) { return { x: g4BodyPos(n).x, z: g4BodyPos(n).z }; }
+function g4EvaEnd(why) {
+  const n = G4CR.eva; if (G4CR.mark && G4CR.mark.parent) G4CR.mark.parent.remove(G4CR.mark); G4CR.mark = null; G4CR.tgt = null;
+  if (n) { g4NpcClipStop && g4NpcClipStop(n); try { n.dispose(); } catch (e) {} const j = npcs.indexOf(n); if (j >= 0) npcs.splice(j, 1); }
+  G4CR.eva = null; G4CR.evaSt = ''; G4CR.evaCd = 90; if (why) toast(why);
+}
+function g4EvaTick(dt) {
+  if (G4CR.evaCd > 0) G4CR.evaCd -= dt; const n = G4CR.eva; if (!n) return;
+  if (!n.alive) { g4EvaEnd('💔 Ева ранена и ушла'); return; } if (player.dead) { g4EvaEnd(); return; }
+  const p = player.pos, dp = Math.hypot(n.pos.x - p.x, n.pos.z - p.z); G4CR.evaT += dt; n.protect = true;
+  const step = (x, z, sp) => { const r = g4ActorWalk(n, x, z, sp, dt); const Q = n.pos.clone(); pushOutAABBs(Q, 0.4, 0); n.pos.x = Q.x; n.pos.z = Q.z; n.root.position.copy(n.pos); return r; };
+  if (dp > 85 && G4CR.evaSt !== 'leaving') { const q = g4EvaSpawnPoint(); n.pos.set(q.x, 0, q.z); }
+  if (G4CR.evaSt === 'coming') { step(p.x - Math.sin(player.yaw + 0.8) * 2.6, p.z - Math.cos(player.yaw + 0.8) * 2.6, 5.2); if (dp < 4.5) { G4CR.evaSt = 'ready'; n.speed = 0; g4EvaSay('Я здесь. Покажи цель — и нажми 🎯.', 3); toast('🎯 Наведите прицел на человека и нажмите кнопку Евы'); } if (G4CR.evaT > 45) g4EvaEnd('💞 Ева не добралась'); return; }
+  if (G4CR.evaSt === 'ready') { G4CR.evaLife -= dt; const fx = p.x - Math.sin(player.yaw + 0.9) * 2.3, fz = p.z - Math.cos(player.yaw + 0.9) * 2.3; if (dp > 3.4) step(fx, fz, dp > 10 ? 5.2 : 3.3); else { n.speed = 0; g4ActorFace(n, p.x + Math.sin(player.yaw) * 5, p.z + Math.cos(player.yaw) * 5, dt); } if (G4CR.evaLife <= 0) { G4CR.evaSt = 'leaving'; G4CR.evaT = 0; g4EvaSay('Мне пора, Ник. Зови, если что.', 2.5); } return; }
+  if (G4CR.evaSt === 'leaving') { step(n.pos.x + 30, n.pos.z + 30, 3.5); if (G4CR.evaT > 4) g4EvaEnd(); return; }
+  const t = G4CR.tgt; if (!t || !t.alive) { if (G4CR.evaSt === 'clean') { /* продолжаем уборку */ } else { if (G4CR.mark && G4CR.mark.parent) G4CR.mark.parent.remove(G4CR.mark); G4CR.mark = null; G4CR.tgt = null; G4CR.evaSt = 'ready'; return; } }
+  const tp = t ? t.pos : n.pos, dt2 = Math.hypot(n.pos.x - tp.x, n.pos.z - tp.z);
+  if (G4CR.evaSt === 'go') { const hasLos = dt2 < 14 && losFrom(headPos(n, _kv).clone(), _ku.set(tp.x, tp.y + 1.1, tp.z)); if (dt2 > 11 || !hasLos) { const ax = tp.x + (n.pos.x - tp.x) / (dt2 || 1) * 9, az = tp.z + (n.pos.z - tp.z) / (dt2 || 1) * 9; step(dt2 > 16 ? tp.x : ax, dt2 > 16 ? tp.z : az, 4.6); if (G4CR.evaT > 60) { g4EvaSay('Не подобраться. В другой раз.', 2); G4CR.evaSt = 'ready'; } } else { G4CR.evaSt = 'wait'; G4CR.wait = 0; n.speed = 0; } return; }
+  if (G4CR.evaSt === 'wait') { g4ActorFace(n, tp.x, tp.z, dt); n.speed = 0; G4CR.wait += dt; const inCar = !!(t && t.g4occ);
+    if (!g4Seen(tp, [t, n]) || inCar && G4CR.wait > 2) { G4CR.evaSt = 'aim'; G4CR.evaT = 0; g4NpcClip(n, 'aim', 1.2, { face: tp }); }
+    else if (G4CR.wait > 24) { g4EvaSay('Слишком много глаз. Подожду.', 2.2); if (G4CR.mark && G4CR.mark.parent) G4CR.mark.parent.remove(G4CR.mark); G4CR.mark = null; G4CR.tgt = null; G4CR.evaSt = 'ready'; }
+    else if (!G4CR.hint && G4CR.wait > 3) { G4CR.hint = 1; g4EvaSay('Подожди… на него смотрят.', 2.4); } return; }
+  if (G4CR.evaSt === 'aim') { g4ActorFace(n, tp.x, tp.z, dt); if (G4CR.evaT > 1.0) { g4EvaShoot(t); G4CR.evaSt = 'clean'; G4CR.evaT = 0; G4CR.cleanBody = t; } return; }
+  if (G4CR.evaSt === 'clean') {
+    const b = G4CR.cleanBody; if (!b) { G4CR.evaSt = 'ready'; return; } if (b.g4occ || b.g4gone) { G4CR.evaSt = 'done'; G4CR.evaT = 0; return; }
+    const bp = g4EvaBody(b), d = Math.hypot(n.pos.x - bp.x, n.pos.z - bp.z); if (G4CR.evaT < 1.0) return;
+    if (d > 1.7) { step(bp.x, bp.z, 4.2); return; }
+    if (!n.g4c) g4NpcClip(n, 'search', 2.8, { face: { x: bp.x, z: bp.z } });
+    if (G4CR.evaT > 5.4 || (n.g4c === null && G4CR.evaT > 3.5)) { b.g4gone = true; const ent = G4CR.bodies.findIndex((e) => e.n === b); if (ent >= 0) G4CR.bodies.splice(ent, 1); try { b.dispose(); } catch (e) {} const j = npcs.indexOf(b); if (j >= 0) npcs.splice(j, 1); G4CR.evaSt = 'done'; G4CR.evaT = 0; g4EvaSay(pick(['Чисто.', 'Следов нет.', 'Готово, Ник.']), 2); }
+    return; }
+  if (G4CR.evaSt === 'done') { if (G4CR.evaT > 1.2) { if (G4CR.mark && G4CR.mark.parent) G4CR.mark.parent.remove(G4CR.mark); G4CR.mark = null; G4CR.tgt = null; G4CR.cleanBody = null; G4CR.hint = 0; const E = g4EvaState(); E.trust = Math.min(100, E.trust + 2); G4CR.evaSt = 'ready'; G4CR.evaT = 0; G4.S.evaKills = (G4.S.evaKills || 0) + 1; } }
+}
+function g4EvaShoot(t) {
+  const n = G4CR.eva; if (!n || !t || !t.alive) return; const from = headPos(n, new V3()).clone(); from.y -= 0.15; const to = _ku.set(t.pos.x, t.pos.y + 1.2, t.pos.z).clone();
+  try { tracer(from, to); } catch (e) {} try { spawnSprite(TEX.flash, from, { color: 0xffd9a0, size: 0.14, grow: 0.3, life: 0.05, additive: true }); } catch (e) {}
+  g4Sfx && g4Sfx('hiss', 0.7); Sound.thud && Sound.thud(0.1);
+  try { t.die('shot'); } catch (e) {} for (let k = 0; k < 6; k++) try { spawnSprite(TEX.soft, to, { color: 0x8a0a0a, size: rand(0.05, 0.1), grow: 0.5, life: 0.5, vel: new V3(rand(-1, 1), rand(0, 1.2), rand(-1, 1)) }); } catch (e) {}
+  if (!G4CR.bodies.some((e) => e.n === t) && !t.g4occ) G4CR.bodies.push({ n: t, t: 0 });
+  G4.S.quiet = (G4.S.quiet || 0) + 1;
+}
+/* ---------- кнопка Евы на экране ---------- */
+{ const css = document.createElement('style'); css.textContent = `#g4EvaB{position:fixed;left:calc(244px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#ff3a6a,#ff9a3a);display:none;align-items:center;justify-content:center;font-size:23px;z-index:31;box-shadow:0 0 16px rgba(255,90,120,.6),0 2px 10px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.8);touch-action:none;user-select:none;color:#fff;font-family:var(--ui)}
+#g4EvaB small{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);font:800 9px var(--ui);white-space:nowrap;text-shadow:0 1px 3px #000}
+#g4EvaB.rest{filter:grayscale(.8);opacity:.7}#g4EvaB.act{animation:g4evap .9s infinite}@keyframes g4evap{50%{box-shadow:0 0 26px rgba(255,60,90,.95)}}
+body.g4-play.g4-nd:not(.g4-cut):not(.g4-act) #g4EvaB{display:flex}`; document.head.appendChild(css); }
+function g4EvaBtn() {
+  if (G4CR.btn) return G4CR.btn; const b = document.createElement('div'); b.id = 'g4EvaB'; b.innerHTML = '💞<small></small>'; document.body.appendChild(b);
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); g4EvaCall(); }); G4CR.btn = b; return b;
+}
+function g4EvaUi() {
+  const b = g4EvaBtn(); document.body.classList.toggle('g4-nd', G4.char === 'nikodim'); if (G4.char !== 'nikodim') return;
+  const st = G4CR.evaSt, icon = st === 'ready' ? '🎯' : st ? '⏳' : '💞', lab = st === 'ready' ? 'цель' : st === 'coming' ? 'идёт' : st === 'go' || st === 'wait' || st === 'aim' ? 'работает' : st === 'clean' || st === 'done' ? 'уборка' : G4CR.evaCd > 0 ? Math.ceil(G4CR.evaCd) + ' с' : 'Ева';
+  if (b._i !== icon + lab) { b._i = icon + lab; b.firstChild.textContent = icon; b.querySelector('small').textContent = lab; } b.classList.toggle('rest', !st && G4CR.evaCd > 0); b.classList.toggle('act', st === 'ready');
+}
+/* ---------- тик и выключение ---------- */
+function g4CrewTick(dt) {
+  if (!G4.playing || !G4.S) return; g4EvaUi(); try { g4OccTick(dt); } catch (e) { console.warn('occ', e); } try { g4BodyTick(dt); } catch (e) { console.warn('body', e); } try { g4EvaTick(dt); } catch (e) { console.warn('eva', e); }
+}
+function g4CrewOff() {
+  for (const n of G4CR.occ.slice()) g4OccRemove(n, true); G4CR.occ = []; G4CR.bodies = []; try { g4EvaEnd(); } catch (e) {} G4CR.evaCd = 0; document.body.classList.remove('g4-nd');
+  for (const C of VEH.list) { C._occ = null; C.g4horn = 0; }
+}
+/* ---------- приложение «Ева»: ещё и вызов на помощь ---------- */
+{ const _ev0 = G4_APP_FN.eva; G4_APP_FN.eva = function () { const r = _ev0(); if (G4.char !== 'nikodim' || !r || !r.html) return r; const extra = `<div class="row" style="margin-top:6px"><button class="b" data-e="help">🆘 Позвать на помощь (ликвидация цели)</button></div>`; const _after = r.after; return { html: r.html + extra, after(el) { if (_after) _after(el); const b = el.querySelector('[data-e="help"]'); if (b) b.onclick = () => { g4PhoneClose(); g4EvaCall(); }; } }; }; }
 /* ===================== ГЛАВА 4 · ОБНОВЛЕНИЕ ИНТЕРФЕЙСА =====================
    Цвет героя на всём интерфейсе (миникарта, телефон, магазины, кнопки), стеклянные панели,
    шкалы здоровья/брони/фокуса с бликами и пульсом при низком здоровье, плашка района и погоды,
