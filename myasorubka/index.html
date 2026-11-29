@@ -29803,7 +29803,7 @@ function g4RzRevolver() {
 }
 function g4RzLights(t) {
   if (!G4RZ.in) return; const T = G4_INT.cafe, y = G4_IY, f = 0.8 + Math.sin(t * 17) * 0.12 + Math.sin(t * 5.3) * 0.1 + (Math.random() < 0.03 ? -0.4 : 0), set = (i, col, x, yy, z, dist, int) => { const l = lamps[i]; if (!l) return; l.color.setHex(col); l.distance = dist; l.position.set(x, yy, z); if (int !== undefined) l.intensity = int; };
-  MAPS.coral.lamp[1] = 120; set(0, 0xffc890, T.cx, y + 2.2, T.cz + 0.4, 12, 120 * f); set(1, 0xff1020, T.cx + 6, y + 2.8, T.cz - 4, 12, 60 + Math.sin(t * 2.4) * 25); set(2, 0x4a60ff, T.cx - 6, y + 2.6, T.cz + 3, 11, 45); set(3, 0x000000, 0, -50, 0, 1, 0);
+  MAPS.coral.lamp[1] = 300 * f; set(0, 0xffc890, T.cx, y + 2.2, T.cz + 0.4, 12); set(1, 0xff1020, T.cx + 6, y + 2.8, T.cz - 4, 12); set(2, 0x4a60ff, T.cx - 6, y + 2.6, T.cz + 3, 11); set(3, 0x000000, 0, -50, 0, 1);
   hemi.intensity *= 0.75; sun.intensity *= 0.05; sun.position.y += player.pos.y; sun.target.position.y = player.pos.y; sun.target.updateMatrixWorld(); if (G4SKY && G4SKY.rain) G4SKY.rain.visible = false;
   for (const C of G4M.chunks) if (C.m.visible && Math.hypot(C.x - player.pos.x, C.z - player.pos.z) > 80) C.m.visible = false;
 }
