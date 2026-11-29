@@ -6519,7 +6519,7 @@ const SV_COST = {
   cafe: { sleeves: 'long', shirt: 0xc49466, pants: 0x16151a }, stream: { sleeves: 'long', shirt: 0xff8ac4, pants: 0x1c1c24 }, bride: { sleeves: 'none', shirt: 0xf7f4ef, pants: 0xf7f4ef }, prison: { sleeves: 'short', shirt: 0xf26a12, pants: 0xf26a12 },
 };
 function applyLookKind(L, k) {
-  if (k === 'bottle' || k === 'blockhead') { applyNewLook(L, k); return; }
+  if (k === 'bottle' || k === 'blockhead' || k === 'nikodim') { applyNewLook(L, k); return; }
   if (k === 'noob') { applyNoobLook(L); return; }
   if (k === 'worker') { L.shirt = pick([0xff6a10, 0xffa000, 0xe85a0a]); L.pants = pick([0x2a3550, 0x3a3a38, 0x2c3a2a]); L.sleeves = 'long'; L.hardhat = pick([0xf2c200, 0xf2f2ee, 0xff7a00, 0xf2c200]); L.hair = null; }
   else if (k === 'office') { L.shirt = pick([0xe8eef4, 0xc8daf0, 0xf4f4f0, 0xd0d6dc, 0x9ab0c8]); L.pants = pick([0x1c1e22, 0x2a2d33, 0x22252c]); L.sleeves = 'long'; if (Math.random() < 0.6) L.tie = pick([0x7a1020, 0x1a2a5a, 0x111111, 0x2a4a2a]); }
@@ -17284,6 +17284,7 @@ function updLove(dt) {
 /* original looks, built after the references' idea only: a small man standing inside a glass bottle, and a blocky white cat-headed avatar */
 function applyNewLook(L, k) {
   if (k === 'bottle') { L.female = false; L.shirt = 0x16161a; L.pants = 0x2a2a2e; L.sleeves = 'short'; L.hair = hairMats[0]; L.hairStyle = 'short'; L.cap = false; L.helmet = false; L.bottle = true; L.prop = { height: 1.12, build: 1.0, arms: 0.9, legs: 0.85, head: 1.0 }; }
+  else if (k === 'nikodim') { L.female = false; L.skin = 0xd8a07a; L.skinTex = TEX.skin; L.shirt = 0xe0701a; L.pants = 0x2a3a56; L.sleeves = 'long'; L.hair = hairMats[4]; L.hairStyle = 'short'; L.cap = false; L.helmet = false; L.nikodim = true; L.prop = { height: 1.0, build: 1.18, arms: 1.05, legs: 0.96, head: 1.0 }; }
   else if (k === 'blockhead') { L.female = false; L.skin = 0xf2f2f2; L.skinTex = null; L.shirt = 0x4a7fb0; L.pants = 0xb8b8b8; L.sleeves = 'short'; L.hair = null; L.hairStyle = null; L.cap = false; L.helmet = false; L.blockcat = true; L.prop = { height: 1.5, build: 1.15, arms: 1.0, legs: 1.0, head: 1.0 }; }
 }
 function addBottleExtras(n) {
@@ -25893,6 +25894,7 @@ const G4 = { on: false, char: null, slot: 0, S: null, time: 0, tod: 9, day: 1, w
 const G4_CHARS = {
   svity: { name: 'Свити', look: 'svity-street', col: '#ff5ab4', tag: 'Звезда сети. Обаяние, камера и розовый автомобиль.', car: 'sedan', carCol: 0xff8ab8, home: 'svity', ab: 'Обаяние: заговорить зубы свидетелю или копу' },
   melodie: { name: 'Мелоди', look: 'melodie', col: '#9a6aff', tag: 'Вернулась с того света. Тихая, быстрая, опасная.', car: 'gg', home: 'melodie', ab: 'Второе дыхание: раз в день встаёт после смертельной раны' },
+  nikodim: { name: 'Никодим', look: 'nikodim', col: '#ff9a3a', tag: 'Ночной механик «Закат-Сервиса». Седой, спокойный, с гаечным ключом.', car: 'pickup', carCol: 0xc8641a, home: 'nikodim', ab: 'Золотые руки: чинит любую машину на месте (удержание E)' },
   makar: { name: 'Макар', look: null, col: '#4ae0ff', tag: 'Герой с ядром вместо сердца. Хочет просто жить.', car: 'sport', home: 'makar', ab: 'Ядро: полёт, луч и удар — без оружия' },
 };
 const G4_KEY = 'myasorubka-g4';
@@ -25914,7 +25916,7 @@ function startG4() {
 function g4Loading(on, txt) { let el = document.getElementById('g4Load'); if (!el) { el = document.createElement('div'); el.id = 'g4Load'; el.style.cssText = 'position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,#ff7ab0 0%,#7a3ad0 45%,#0a0a1a 100%);color:#fff;font-family:var(--ui)'; el.innerHTML = '<div style="font:900 clamp(30px,7vw,64px)/1 var(--ui);letter-spacing:.04em;text-shadow:0 0 24px #ff3aa0">КОРАЛЛ-СИТИ</div><div class="t" style="margin-top:14px;font:700 13px var(--ui);letter-spacing:.3em;opacity:.85"></div><div style="margin-top:18px;width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden"><i style="display:block;height:100%;width:40%;background:#fff;animation:g4ld 1s ease-in-out infinite"></i></div>'; document.body.appendChild(el); const css = document.createElement('style'); css.textContent = '@keyframes g4ld{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}'; document.head.appendChild(css); } el.querySelector('.t').textContent = txt || ''; el.style.display = on ? 'flex' : 'none'; }
 function g4Exit(toMenu = true) {
   if (G4.playing) g4Save(false);
-  G4.on = false; G4.playing = false; document.body.classList.remove('g4', 'g4-play', 'g4-cut'); try { g4HudOff(); } catch (e) {} try { g4LifeClear(); } catch (e) {} try { g4CrimeOff(); } catch (e) {} try { g4CharOff(); } catch (e) {} try { g4SelectOff(); } catch (e) {} try { g4StoryOff(); } catch (e) {} try { g4EconOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff]) { try { f(); } catch (e) {} } MAK.hero = 'makar';
+  G4.on = false; G4.playing = false; document.body.classList.remove('g4', 'g4-play', 'g4-cut'); try { g4HudOff(); } catch (e) {} try { g4LifeClear(); } catch (e) {} try { g4CrimeOff(); } catch (e) {} try { g4CharOff(); } catch (e) {} try { g4SelectOff(); } catch (e) {} try { g4StoryOff(); } catch (e) {} try { g4EconOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff]) { try { f(); } catch (e) {} } MAK.hero = 'makar';
   try { if (VEH.in) vehExit(true); } catch (e) {} story.ride = null; story.rideCam = null; story.fov = 0; worldTs = 1; G4.cut = null; renderer.domElement.style.filter = '';
   if (G4.view0 !== null) { settings.view = G4.view0; G4.view0 = null; } try { SFX.loopsOff && SFX.loopsOff(); SFX.rain && SFX.rain(0); } catch (e) {} g4SkyOff(); g4TsRestore();
   if (toMenu) { document.body.classList.remove('playing'); state = 'menu'; mode = 'sandbox'; try { loadMap('polygon'); } catch (e) {} $('menu').hidden = false; $('hud').hidden = false; $('resumeBtn').hidden = true; }
@@ -26006,7 +26008,7 @@ function updG4(dt) {
   try { g4EconTick && g4EconTick(dt); } catch (e) { console.warn('econ', e); }
   try { g4MissionTick && g4MissionTick(dt); } catch (e) { console.warn('mis', e); }
   try { g4HudTick && g4HudTick(dt); } catch (e) { console.warn('hud', e); }
-  for (const f of [g4DuoTick, g4TacticsTick, g4BoatTick, g4RadioTick, g4WorldTick, g4JobsTick, g4HeistTick, g4LoanTick, g4EliteTick, g4HandsTick, g4AnimTick, g4RentTick, g4NikTick]) { try { f(dt); } catch (e) { console.warn(f.name, e); } }
+  for (const f of [g4DuoTick, g4TacticsTick, g4BoatTick, g4RadioTick, g4WorldTick, g4JobsTick, g4HeistTick, g4LoanTick, g4EliteTick, g4HandsTick, g4AnimTick, g4RentTick, g4NikTick, g4UiTick]) { try { f(dt); } catch (e) { console.warn(f.name, e); } }
   G4.saveT -= dt; if (G4.saveT <= 0) { G4.saveT = 60; g4Save(false, true); }
 }
 { const _um0 = updMons; updMons = function (dt) { if (mode === 'g4') { updG4(dt); return; } _um0(dt); }; }
@@ -26030,12 +26032,12 @@ function g4SelectOff() { const el = document.getElementById('g4Sel'); if (el) el
 function g4Select() {
   g4SelectOff(); G4.playing = false; G4.tod = 18.5; G4.weather = 'clear'; const cx = 196, cz = -112; // закат на пляже: за спинами героев — город
   const mk = (look, x, z) => { const n = mkNpc(look, x, z, Math.PI / 2, 'human'); n.scripted = true; n.protect = true; n.pose = 'stand'; n.poseDur = 1e9; n.pos.set(x, 0, z); n.yaw = Math.PI / 2; return n; };
-  const sv = mk('svity-street', cx, cz + 2.3), ml = mk('melodie', cx, cz - 2.3); sv.svExpr = 'happy';
+  const sv = mk('svity-street', cx, cz + 2.3), ml = mk('melodie', cx, cz - 2.3), nk = mk('nikodim', cx, cz - 4.6); sv.svExpr = 'happy';
   g4MakEnsure(); MAK.m.visible = true; MAK.m.position.set(cx, 0, cz); MAK.m.rotation.y = Math.PI / 2;
-  const at = { svity: [cx, cz + 2.3], makar: [cx, cz], melodie: [cx, cz - 2.3] };
-  G4.sel = { npcs: [sv, ml], mak: MAK.m, t: 0, focus: null, cx, cz, snap: true };
+  const at = { svity: [cx, cz + 2.3], makar: [cx, cz], melodie: [cx, cz - 2.3], nikodim: [cx, cz - 4.6] };
+  G4.sel = { npcs: [sv, ml, nk], mak: MAK.m, t: 0, focus: null, cx, cz, snap: true };
   story.rideCam = (dt) => { const S = G4.sel; if (!S) return; dt = dt || 0.016; S.t += dt; const f = S.focus, P = f ? at[f] : [cx, cz], a = Math.sin(S.t * 0.2) * 0.04;
-    const tx = f ? P[0] + 3.3 : cx + 7.2, ty = f ? 1.55 : 1.6, tz = f ? P[1] - 1.0 + a * 10 : cz + a * 20, lx = P[0], ly = f ? 1.35 : 1.05, lz = f ? P[1] - 1.15 : cz;
+    const tx = f ? P[0] + 3.3 : cx + 9.2, ty = f ? 1.55 : 1.6, tz = f ? P[1] - 1.0 + a * 10 : cz - 1.15 + a * 20, lx = P[0], ly = f ? 1.35 : 1.05, lz = f ? P[1] - 1.15 : cz - 1.15;
     if (S.snap) { camera.position.set(tx, ty, tz); S.snap = false; } else camera.position.lerp(_a.set(tx, ty, tz), Math.min(1, dt * 2.6)); camera.lookAt(lx, ly, lz); story.fov = f ? 40 : 46; };
   try { Music.start('tender'); } catch (e) {}
   const el = document.createElement('div'); el.id = 'g4Sel'; document.body.appendChild(el); g4SelRender();
@@ -26045,7 +26047,7 @@ function g4CharCard(k) { const C = G4_CHARS[k], slots = G4SAVE.chars[k], used = 
 function g4SelRender(focus) {
   const el = document.getElementById('g4Sel'); if (!el) return; const S = G4.sel; if (S) S.focus = focus || null;
   el.classList.toggle('foc', !!focus);
-  if (!focus) { el.innerHTML = `<div class="top"><div class="lg">ГЛАВА 4 · КОРАЛЛ-СИТИ</div><div class="st">Выберите героя. Сменить можно в любой момент — у каждого свои 3 сохранения.</div></div><div class="cards">${['svity', 'makar', 'melodie'].map(g4CharCard).join('')}</div><button class="back">✕ В меню</button>`;
+  if (!focus) { el.innerHTML = `<div class="top"><div class="lg">ГЛАВА 4 · КОРАЛЛ-СИТИ</div><div class="st">Выберите героя. Сменить можно в любой момент — у каждого свои 3 сохранения.</div></div><div class="cards">${['svity', 'makar', 'melodie', 'nikodim'].map(g4CharCard).join('')}</div><button class="back">✕ В меню</button>`;
     for (const b of el.querySelectorAll('.cc')) b.onclick = () => { SFX.uiTap && SFX.uiTap(); g4SelRender(b.dataset.c); }; el.querySelector('.back').onclick = () => g4Exit(true); return; }
   const C = G4_CHARS[focus], slots = G4SAVE.chars[focus];
   el.innerHTML = `<div class="top"><div class="lg" style="color:${C.col}">${C.name.toUpperCase()}</div><div class="st">${C.tag}</div></div><div class="slots">${slots.map((s, i) => s ? `<div class="sl"><div class="h">СЛОТ ${i + 1} · ${g4Ago(s.saved)}</div><div class="d">💵 $${g4Fmt(s.cash)} · 🏦 $${g4Fmt(s.bank)} · ⏱ ${g4Played(s.played)}${s.stars ? ` · <span style="color:#ff6a5a">${'★'.repeat(s.stars)}</span>` : ''}</div><div class="d2">${g4SlotLine(s)}</div><div class="bb"><button data-a="go" data-i="${i}">▶ Продолжить</button><button data-a="del" data-i="${i}">🗑</button></div></div>` : `<div class="sl empty"><div class="h">СЛОТ ${i + 1}</div><div class="d">Пусто</div><div class="bb"><button data-a="new" data-i="${i}">✚ Новая игра</button></div></div>`).join('')}</div><button class="back">← Назад</button>`;
@@ -26639,6 +26641,7 @@ const G4E = { ui: null, props: [], race: null, cam: null, wheel: null };
 const G4_OUTFITS = {
   svity: [{ id: 'street', name: 'Блогерский стрит', look: 'svity-street', price: 0 }, { id: 'stream', name: 'Для стрима', look: 'svity-stream', price: 450 }, { id: 'cafe', name: 'Кафе «Полночь»', look: 'svity-cafe', price: 380 }, { id: 'gala', name: 'Вечернее платье', look: 'svity-gala', price: 2600 }, { id: 'pinkhood', name: 'Розовое худи', look: 'svity-street', tint: { shirt: 0xff6ab8, pants: 0x2a2a3a }, price: 220 }],
   melodie: [{ id: 'base', name: 'Её любимое', look: 'melodie', price: 0 }, { id: 'noir', name: 'Нуар', look: 'melodie', tint: { shirt: 0x15151c, pants: 0x0c0c10 }, price: 320 }, { id: 'neon', name: 'Неоновая ночь', look: 'melodie', tint: { shirt: 0x9a4aff, pants: 0x1a1a2a }, price: 410 }, { id: 'beach', name: 'Пляжное', look: 'melodie', tint: { shirt: 0xffd8a0, pants: 0x3a8ac8, sleeves: 'none' }, price: 260 }],
+  nikodim: [{ id: 'base', name: 'Рабочий комбинезон', look: 'nikodim', price: 0 }, { id: 'sunday', name: 'Выходной костюм', look: 'nikodim', tint: { shirt: 0x2a3a5a, pants: 0x1e1e24 }, price: 300 }, { id: 'swamp', name: 'Болотный камуфляж', look: 'nikodim', tint: { shirt: 0x4a5a3a, pants: 0x3a3a2a }, price: 450 }],
   makar: [{ id: 'core', name: 'Костюм с ядром', price: 0 }],
 };
 function g4Outfit() { const L = G4_OUTFITS[G4.char] || []; return L.find((o) => o.id === G4.S.outfit) || L[0]; }
@@ -26873,7 +26876,7 @@ function g4Switch(ch, slot) {
   if (VEH.in) vehExit(true); g4FocusOff(); const T = { t: 0, from, to };
   G4.cut = { kind: 'switch', tick(dt) { T.t += dt; const t = T.t; let x, y, z, lx, lz; if (t < 1.1) { const k = t / 1.1; x = from.x; z = from.z + 6 * (1 - k); y = lerp(3, 160, k * k); lx = from.x; lz = from.z; } else if (t < 2.4) { const k = (t - 1.1) / 1.3, e = k * k * (3 - 2 * k); x = lerp(from.x, to.x, e); z = lerp(from.z, to.z, e); y = 160; lx = x; lz = z; } else { const k = Math.min(1, (t - 2.4) / 1.1); x = to.x; z = to.z + 6 * k; y = lerp(160, 3, 1 - (1 - k) * (1 - k)); lx = to.x; lz = to.z; }
     camera.position.set(x, y, z + 0.01); camera.lookAt(lx, 0, lz); story.fov = 60; renderer.domElement.style.filter = t > 0.9 && t < 2.6 ? 'blur(1.5px) saturate(1.3)' : '';
-    if (t > 2.4 && !T.swapped) { T.swapped = true; G4.cut = null; story.rideCam = null; renderer.domElement.style.filter = ''; try { g4LifeClear(); g4CrimeOff(); g4CharOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff]) { try { f(); } catch (e) {} } TS.wl.stars && tsWlClear(); g4Begin(ch, slot, !G4SAVE.chars[ch][slot]); } } };
+    if (t > 2.4 && !T.swapped) { T.swapped = true; G4.cut = null; story.rideCam = null; renderer.domElement.style.filter = ''; try { g4LifeClear(); g4CrimeOff(); g4CharOff(); } catch (e) {} for (const f of [g4DuoOff, g4TacticsOff, g4BoatOff, g4RadioOff, g4WorldOff, g4JobsOff, g4HeistOff, g4EliteOff, g4AnimOff, g4RentOff, g4NikOff, g4UiOff]) { try { f(); } catch (e) {} } TS.wl.stars && tsWlClear(); g4Begin(ch, slot, !G4SAVE.chars[ch][slot]); } } };
   story.rideCam = () => {}; document.body.classList.add('g4-cut'); SFX.makWhoosh && SFX.makWhoosh(0.8);
 }
 /* ---------- оружие из сохранения ---------- */
@@ -26992,7 +26995,7 @@ function g4IntroLab(done) {
 function g4Intro(ch, done) {
   G4.cut = null; G4.playing = false; try { g4LifeStart(); } catch (e) { console.warn(e); } G4L.started = true;
   const fin = () => { try { done(); } catch (e) { console.warn(e); } };
-  if (ch === 'svity') g4IntroSvity(fin); else if (ch === 'melodie' && g4Ending() === 'stay') g4IntroLab(fin); else g4IntroRoad(ch, fin);
+  if (ch === 'nikodim') g4IntroNikodim(fin); else if (ch === 'svity') g4IntroSvity(fin); else if (ch === 'melodie' && g4Ending() === 'stay') g4IntroLab(fin); else g4IntroRoad(ch, fin);
 }
 /* ---------- задания героев ---------- */
 const G4_MIS = {
@@ -27005,6 +27008,11 @@ const G4_MIS = {
     { id: 'me1', name: 'Следы', desc: 'Лаборатория Воскресителя. Найдите три его записи.', at: () => (g4LabBuild(), G4M.pois.lab), pay: 700 },
     { id: 'me2', name: 'Тихая работа', desc: 'Украдите бухгалтерию банды из хижины Каймана и отнесите скупщику.', at: () => G4M.pois.caiman, pay: 2600 },
     { id: 'me3', name: 'Долг', desc: 'Старый знакомый ждёт ночью в доках. Это может быть засада.', at: () => G4M.pois.fence, pay: 3000 },
+  ],
+  nikodim: [
+    { id: 'nk1', name: 'Сломалась на ровном месте', desc: 'Клиент пригнал побитую машину к мастерской. Почините «Золотыми руками» (удержание E).', at: () => { const H = G4M.pois.nikodim; return H && { x: H.x - 5, z: H.z }; }, pay: 700 },
+    { id: 'nk2', name: 'Запчасти по списку', desc: 'Три детали из разных уголков города: заберите у скупщика, в зале и у смузи-бара.', at: () => { const H = G4M.pois.nikodim; return H && { x: H.x, z: H.z }; }, pay: 1100 },
+    { id: 'nk3', name: 'Бегемот на заказ', desc: 'Довезите груз на ржавом «Бегемоте» до маяка за 2:30. Тормоза — на вашей совести.', at: () => { const H = G4M.pois.nikodim; return H && { x: H.x + 5, z: H.z }; }, pay: 1900 },
   ],
   makar: [
     { id: 'mk1', name: 'Герой поневоле', desc: 'В продуктовом в центре вооружённое ограбление. Только не убивайте продавца.', at: () => { const S = G4M.shops.find((s) => s.id === 'store1') || G4M.shops.find((s) => s.kind === 'store'); return { x: S.door.x + S.door.ox * 6, z: S.door.z + S.door.oz * 6 }; }, pay: 1200 },
@@ -27156,7 +27164,7 @@ function g4DuoBtns() { let B = document.getElementById('g4DuoB'); if (!B) { B = 
 /* ---------- сбыт товара через напарника ---------- */
 function g4PartnerFence() { const S = G4.S, L = S.loot || []; if (!L.length) { toast('Нечего сбывать'); return; } if (!G4P.ch) { toast('Сначала позовите напарника'); return; } const v = Math.round(L.reduce((a, b) => a + b.v, 0) * 0.55); S.loot = []; const nm = g4PartnerName(), ch = G4P.ch; g4Msg(nm, 'Давай сюда. Скину своим людям — деньги будут на счету.'); later(45, () => { if (!G4.S) return; G4.S.bank += v; g4Tx(v, 'Сбыт через напарника'); g4Msg(nm, `Готово: $${g4Fmt(v)} на твоём счету. Без вопросов.`); g4RelAdd(ch, 3); }); }
 /* ---------- сообщения от героев: отвечайте, иначе отношения портятся ---------- */
-const G4_DUO_TXT = { svity: ['Скучаю по нашим безумным денькам 💗', 'Сняла новый ролик — глянешь?', 'Видела тебя в новостях. Опять?..'], melodie: ['Не спится. Город шумит.', 'Нашла хорошую закусочную на пляже. Как-нибудь сходим.', 'Если нужна помощь — просто напиши.'], makar: ['Ядро опять гудит. Ты как?', 'Видел твою машину на мосту. Ты гоняешь как сумасшедший(ая).', 'Береги себя. Серьёзно.'] };
+const G4_DUO_TXT = { nikodim: ['Хорошая машина тихо урчит. Плохая — орёт. Люди так же.', 'Починил тебе тормоза. Не благодари — береги.', 'Кофе стынет. Заходи в «Закат-Сервис».'], svity: ['Скучаю по нашим безумным денькам 💗', 'Сняла новый ролик — глянешь?', 'Видела тебя в новостях. Опять?..'], melodie: ['Не спится. Город шумит.', 'Нашла хорошую закусочную на пляже. Как-нибудь сходим.', 'Если нужна помощь — просто напиши.'], makar: ['Ядро опять гудит. Ты как?', 'Видел твою машину на мосту. Ты гоняешь как сумасшедший(ая).', 'Береги себя. Серьёзно.'] };
 function g4DuoTexts(dt) { const S = G4.S; if (!S) return; S.duoT = (S.duoT ?? 140) - dt; if (S.duoT > 0) return; S.duoT = rand(260, 420); const others = Object.keys(G4_CHARS).filter((k) => k !== G4.char); const ch = pick(others); S.msgs = S.msgs || []; const old = S.msgs.find((m) => m.duo && !m.replied && m.d < G4.day); if (old) { old.replied = 'ignored'; g4RelAdd(old.duo, -4); } g4Msg(G4_CHARS[ch].name, pick(G4_DUO_TXT[ch])); S.msgs[0].duo = ch; S.msgs[0].reply = ['❤ Ответить тепло', '👍 Коротко ответить']; }
 // ответы в «Сообщениях»
 { const _ms0 = G4_APP_FN.msg; G4_APP_FN.msg = () => { const r = _ms0(), S = G4.S, L = S.msgs || []; let extra = ''; L.slice(0, 20).forEach((m, i) => { if (m.duo && m.reply && !m.replied) extra += `<div class="it"><b>Ответить: ${G4_CHARS[m.duo].name}</b><div class="row">${m.reply.map((t, k) => `<button class="b ${k ? 'g' : ''}" data-rp="${i}" data-k="${k}">${t}</button>`).join('')}</div></div>`; }); return { html: extra + r.html, after(el) { if (r.after) r.after(el); for (const b of el.querySelectorAll('[data-rp]')) b.onclick = () => { const m = L[+b.dataset.rp]; m.replied = true; g4RelAdd(m.duo, b.dataset.k === '0' ? 6 : 3); toast(`💬 ${G4_CHARS[m.duo].name}: ${b.dataset.k === '0' ? '❤' : '👍'}`); g4PhoneApp('msg'); }; } }; }; }
@@ -28231,6 +28239,7 @@ const G4_SPAWNS = [
   { id: 'human', name: 'Прохожий', ic: '🧍', desc: 'обычный горожанин: бьётся, раздевается', kind: () => pick(['street', 'worker', 'office']) },
   { id: 'svity', name: 'Свити', ic: '💖', desc: 'блогерша в уличном образе', kind: () => 'svity-street' },
   { id: 'melodie', name: 'Мелоди', ic: '🎤', desc: 'тихая и быстрая', kind: () => 'melodie' },
+  { id: 'nikodim', name: 'Никодим', ic: '🔧', desc: 'седой механик с бородой', kind: () => 'nikodim' },
   { id: 'gagarin', name: 'Воскреситель', ic: '🎸', desc: 'клетчатый шлем и оскал. Лучше не злить', kind: () => 'gagarin' },
   { id: 'bottle', name: 'Бутылка', ic: '🍾', desc: 'странный, но живой персонаж', kind: () => 'bottle' },
   { id: 'blockhead', name: 'Ник52', ic: '🟦', desc: 'квадратная голова', kind: () => 'blockhead' },
@@ -28798,7 +28807,7 @@ function g4AnimTick(dt) {
   if (!G4.playing || !G4.S) return; g4EmoUi(); G4A.rollCd = Math.max(0, G4A.rollCd - dt);
   const C = G4A.clip; if (C) { C.t += dt; if (!C.o.loop && C.t >= C.dur) g4ClipEnd(); }
   if (G4A.pick && !(TS.hold && TS.hold.D && TS.hold.D.key === 'pick')) g4PickRelease();
-  if (G4A.clip && G4A.clip.name === 'pump' && !G4A.fuel && !(TS.hold && TS.hold.D && TS.hold.D.key === 'can')) g4ClipEnd();
+  if (G4A.clip && G4A.clip.name === 'pump' && !G4A.fuel && !['can', 'repair'].includes(TS.hold && TS.hold.D && TS.hold.D.key)) g4ClipEnd();
   if (avatar && avatar.g4anim && !G4A.clip && avatar.g4anim === g4ClipAnim) avatar.g4anim = null;
   g4DragTick(dt); g4EmoTick(dt); g4FuelTick(dt); g4FuelStep(dt);
   if (VEH.in && (G4A.clip || G4A.drag)) { if (G4A.drag) g4DragStop(); if (G4A.clip) g4ClipEnd(); }
@@ -29527,6 +29536,7 @@ function admCh4() {
   if (P.trap) L.push({ l: 'Притон на Пальмовой', s: 'Скрытое место', f: () => admG4Tp('Притон', P.trap.x, P.trap.z) });
   if (P.sharks) L.push({ l: 'Склад «Акул»', s: 'Скрытое место', f: () => admG4Tp('Склад «Акул»', P.sharks.x, P.sharks.z) });
   if (P.bank) L.push({ l: 'Банк «Монолит» · банкир', s: 'Ограбление', f: () => admG4Tp('Банк', P.bank.x, P.bank.z + 4) });
+  if (P.nikodim) L.push({ l: 'Мастерская «Закат-Сервис» · Никодим', s: 'Дом нового героя', f: () => admG4Tp('Закат-Сервис', P.nikodim.x, P.nikodim.z) });
   if (P.guns) L.push({ l: 'Арсенал 24', s: 'Оружейный магазин', f: () => admG4Tp('Арсенал 24', P.guns.x, P.guns.z) });
   if (P.melodie) L.push({ l: 'Мотель «Прибой» · дом Мелоди', s: 'Пасхалка', f: () => admG4Tp('Мотель «Прибой»', P.melodie.x + 3, P.melodie.z + 3) });
   if (P.svity) L.push({ l: 'Розовый домик Свити', s: 'Безопасный дом', f: () => admG4Tp('Домик Свити', P.svity.x, P.svity.z + 3) });
@@ -29539,6 +29549,147 @@ function admCh4() {
   return L;
 }
 { const _ai4 = admItems; admItems = function (tab) { if (tab === 'ch4') return admCh4(); return _ai4(tab); }; }
+/* ===================== ГЛАВА 4 · НОВЫЙ ГЕРОЙ: НИКОДИМ =====================
+   Ночной механик мастерской «Закат-Сервис». Седой, с бородой и в оранжевом комбинезоне, спокойный, как скала.
+   Способность «Золотые руки»: у любой побитой машины удерживайте E — починит на месте за пару секунд
+   (бесплатно, с искрами и звуками). Свой дом — мастерская у Болотного тракта. Выдаёт 3 задания,
+   ездит на ржавом пикапе «Бегемот». Свой вступительный ролик, своя одежда, звонки и сообщения. */
+const G4ND = { built: false, s: 1, bz: 0, cx: 0, rep: null, sparkT: 0 };
+/* ---------- внешность: борода и фуражка поверх общего скелета ---------- */
+function addNikodimExtras(n) {
+  if (!n || !n.parts || n.g4ndX) return; n.g4ndX = true; const head = n.parts.head && n.parts.head.mesh; if (!head) return;
+  const gray = std({ color: 0xcfcfcf, roughness: 0.9, map: TEX.cloth }), cap = std({ color: 0xe07a1a, roughness: 0.75, map: TEX.cloth });
+  const add = (geo, mat, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.x = rx; head.add(m); return m; };
+  try { add(RM.beard, gray, 0, 0, 0); add(RM.stache, gray, 0, -0.043, 0.112); add(RM.capDome, cap, 0, 0.012, 0); add(RM.capBill, cap, 0, 0.03, 0.105, -0.12); } catch (e) {}
+}
+function g4NdLook() { for (const n of npcs) if (n.look && n.look.nikodim && !n.g4ndX) addNikodimExtras(n); if (avatar && avatar.look && avatar.look.nikodim && !avatar.g4ndX) addNikodimExtras(avatar); }
+/* ---------- мастерская «Закат-Сервис» ---------- */
+function g4NdBuild() {
+  G4ND.built = true; const M = G4MAT;
+  const cands = [[-190, -22], [-215, -24], [-240, -24], [-250, 36], [-190, 46], [-215, 46]]; let pick0 = null;
+  for (const [x, z] of cands) if (g4FreeRect(x - 11, z - 8, x + 11, z + 8)) { pick0 = [x, z]; break; }
+  if (!pick0) pick0 = cands[0]; const [cx, bz] = pick0, s = bz < 0 ? 1 : -1, fz = bz + s * 4.52;
+  G4M.trees = G4M.trees.filter((t) => !(Math.abs(t.x - cx) < 14 && Math.abs(t.z - bz) < 12)); G4M.palms = G4M.palms.filter((t) => !(Math.abs(t.x - cx) < 14 && Math.abs(t.z - bz) < 12));
+  g4Plane(M.asph, cx - 11, bz + s * 4.6, cx + 11, bz + s * 11, 0.034, 6, 0x8a8a8e);
+  g4Box(M.plain, cx, 2.2, bz, 18, 4.4, 9, 0x5a6a7a); g4Solid(cx - 9, bz - 4.5, cx + 9, bz + 4.5, 0, 4.4);
+  g4Box(M.plain, cx, 4.55, bz, 19, 0.3, 10, 0xe07a1a);
+  g4Box(M.plain, cx - 3.5, 1.7, fz, 5.4, 3.4, 0.12, 0x23262c); for (let i = 0; i < 8; i++) g4Box(M.plain, cx - 3.5, 0.25 + i * 0.42, fz + s * 0.07, 5.3, 0.04, 0.05, 0x3a3e46);
+  g4Box(M.glow, cx - 3.5, 3.5, fz + s * 0.08, 5.4, 0.08, 0.06, 0xffb040);
+  g4Box(M.plain, cx + 4.6, 1.15, fz, 1.1, 2.3, 0.12, 0x7a4a2a); g4Box(M.glow, cx + 6.6, 1.7, fz + s * 0.06, 1.3, 0.9, 0.04, 0xffe0a0);
+  g4Sign('ЗАКАТ-СЕРВИС', cx, 5.7, bz + s * 4.7, s === 1 ? 0 : Math.PI, 9, 1.5, { bg: '#1a0e06', fg: '#ff9a3a', lit: true, glow: true, sub: 'Никодим · чиним с душой' });
+  for (let i = 0; i < 3; i++) g4Cyl(M.plain, cx + 7.8, 0.22 + i * 0.4, bz + s * 7, 0.55, 0.55, 0.36, 12, 0x1a1a1c);
+  for (const k of [0, 1]) g4Cyl(M.plain, cx - 8.3 + k * 0.9, 0.55, bz + s * 6.6, 0.38, 0.38, 1.1, 10, k ? 0x3a6a8a : 0x8a3a2a);
+  g4Cyl(M.plain, cx + 10.2, 2.6, bz + s * 6, 0.1, 0.1, 5.2, 6, 0x3a3a40); g4Cyl(M.glow, cx + 10.2, 5.3, bz + s * 6, 0.35, 0.28, 0.3, 8, 0xffd890);
+  g4Solid(cx + 7.2, bz + s * 6.4 - 0.6, cx + 8.4, bz + s * 6.4 + 0.6, 0, 1.3);
+  G4ND.cx = cx; G4ND.bz = bz; G4ND.s = s;
+  G4M.pois.nikodim = { x: cx, z: bz + s * 8, name: 'Мастерская «Закат-Сервис» — дом Никодима', ic: '🔧', safe: 'nikodim', yaw: s === 1 ? 0 : Math.PI };
+}
+{ const _ge2 = g4Elite; g4Elite = function () { _ge2(); try { g4NdBuild(); } catch (e) { console.warn('nikodim', e); } }; }
+/* ---------- вступление ---------- */
+function g4IntroNikodim(done) {
+  const H = G4M.pois.nikodim, s = G4ND.s, ax = H.x, az = G4ND.bz + s * 5.4; G4.tod = 23.1; G4.weather = 'clear'; player.pos.set(H.x, 0, H.z);
+  try { Music.start('tender'); } catch (e) {}
+  const n = g4Actor('nikodim', ax, az, s === 1 ? 0 : Math.PI);
+  const face = (t, dt) => { n.talkT = Math.max(n.talkT || 0, 0.3); };
+  g4Cut([
+    { dur: 4.4, enter() { g4Card('ГЛАВА 4', 'НИКОДИМ', 3.6); }, cam(t) { const k = g4Ease(t / 4.4); g4Cam(ax + lerp(15, 10, k), 3.2, az + s * lerp(20, 14, k), ax, 2.2, az - s * 2, 48); } },
+    { dur: 4.6, who: 'Никодим', txt: 'Третью ночь подряд кто-то сигналит под окнами. Город не спит. Я — тем более.', enter() { g4Talk(n, 4.4); }, cam(t) { g4Cam(ax + 0.9, 1.62, az + s * 2.3, ax, 1.55, az, 36); } },
+    { dur: 4.8, who: 'Никодим', txt: '«Закат-Сервис» работает до последнего клиента. Чиню всё: машины, моторы, иногда — людей. Реже.', enter() { g4Talk(n, 4.6); }, cam(t) { const k = g4Ease(t / 4.8); g4Cam(ax - 1.1 + k * 0.6, 1.58, az + s * 2.1, ax, 1.55, az, 34); } },
+    { dur: 4.2, who: 'Никодим', txt: 'Ладно, Коралл-Сити. Давай по-хорошему. Только без гонок — у меня давление.', enter() { g4Talk(n, 4); }, cam(t) { g4Cam(ax + 2.4, 1.2, az + s * 3.4, ax, 1.6, az, 40); } },
+  ], () => { g4ActorsClear(); player.pos.set(H.x, 0, H.z); player.yaw = s === 1 ? 0 : Math.PI; G4.tod = 7.2; done(); later(6, () => g4Msg('Ник52', 'Никодим! Слышал, ты открылся. Нужны руки — загляни днём в мой гараж за «Эдемом».')); });
+}
+/* ---------- способность: «Золотые руки» ---------- */
+function g4NdDamaged(C) { if (!C || C.burnt || C.ai) return false; const lost = C.lost ? C.lost[0] + C.lost[1] + C.lost[2] + C.lost[3] : 0; return (C.hp !== undefined && C.hp < 98) || lost > 0 || (C.crushF || 0) > 0.05 || (C.crushR || 0) > 0.05; }
+function g4NdRepair(C) { C.hp = 100; if (C.lost) C.lost = [0, 0, 0, 0]; C.crushF = 0; C.crushR = 0; C.g4cough = 0; C.g4dry = false; try { vehSpec && (C.P = null); } catch (e) {} Sound.chime && Sound.chime(); g4Sfx('ding', 0.8); toast('🔧 Золотые руки: как новая'); }
+function g4DecideNd(look) {
+  const L = []; if (G4.char !== 'nikodim' || VEH.in || G4A.fuel || G4A.vault) return L; const p = player.pos;
+  let best = null, bd = 3.8; for (const C of VEH.list) { if (C.ai || C.burnt || C.g4sink || !g4NdDamaged(C)) continue; const d = Math.hypot(C.x - p.x, C.z - p.z); if (d < bd) { bd = d; best = C; } }
+  if (best) { const C = best; L.push({ d: 0.7, D: { label: `🔧 Удерживайте E — починить «${g4CarName(C)}» (${Math.round(C.hp)}%)`, hl: 'Золотые руки…', hold: 2.2, key: 'repair', tick(t) { if (!G4A.clip) g4Clip('pump', 99, { loop: true, hideGun: true }); if ((G4ND.sparkT -= 0.016) < 0) { G4ND.sparkT = 0.12; spawnSprite(TEX.soft, new V3(C.x + rand(-0.8, 0.8), 1.0, C.z + rand(-1.2, 1.2)), { color: pick([0xffd060, 0xff9a30]), size: rand(0.08, 0.16), grow: 0.4, life: 0.3, additive: true, vel: new V3(rand(-1.5, 1.5), rand(1, 3), rand(-1.5, 1.5)) }); if (Math.random() < 0.3) g4Sfx('clunk', 0.35); } }, run() { if (G4A.clip && G4A.clip.name === 'pump') g4ClipEnd(); g4NdRepair(C); } } }); }
+  return L;
+}
+{ const _de13 = g4DecideEcon; g4DecideEcon = function (look) { const L = _de13(look); try { for (const x of g4DecideNd(look)) L.push(x); } catch (e) { console.warn('nd decide', e); } return L; }; }
+/* ---------- задания ---------- */
+function g4NdSpot() { const H = G4M.pois.nikodim; return { x: H.x, z: H.z, s: G4ND.s }; }
+G4_MIS_FN.nk1 = {
+  start(st) { const H = g4NdSpot(); const C = makeCar('sedan', H.x + 15, H.z + H.s * 5, 0, { col: 0x5a8aa8 }); C.g4mis = true; C.g4lock = false; C.hp = 12; if (C.lost) C.lost[1] = 1; st.C = C; G4S.cars.push(C); g4Objective('🔧 Сломалась машина клиента у мастерской. Подойдите и удерживайте E — «Золотые руки»', 0); },
+  tick(st, dt) { const C = st.C; if (!C || C.burnt) { g4MisEnd(false, 'Машина сгорела'); return; } g4Goal(C.x, C.z); if (C.hp >= 95 && !st.done) { st.done = 1; tsSay && tsSay('Клиент', 'Вот это руки! Держи, мастер.', 2.5, { p: 1, r: 1 }); g4MisEnd(true); } },
+  end(st) {} };
+G4_MIS_FN.nk2 = {
+  start(st) { const P = G4M.pois, c = [P.fence, P.gym, P.smoothie, P.bar, P.light].filter(Boolean); st.pts = c.slice(0, 3).map((q) => ({ x: q.x + 1.5, z: q.z + 1.5, name: q.name })); st.i = 0; st.shown = -1; },
+  tick(st, dt) {
+    const q = st.pts[st.i]; if (!q) { g4MisEnd(true); return; } if (st.shown !== st.i) { st.shown = st.i; g4Goal(q.x, q.z, `🔩 Запчасть ${st.i + 1}/${st.pts.length}: ${q.name}`); }
+    const px = VEH.in ? VEH.in.x : player.pos.x, pz = VEH.in ? VEH.in.z : player.pos.z;
+    if (Math.hypot(q.x - px, q.z - pz) < 6) { st.i++; Sound.click && Sound.click(1400, 0.25); toast('🔩 Запчасть получена'); if (st.i >= st.pts.length) g4MisEnd(true); } },
+  end(st) {} };
+G4_MIS_FN.nk3 = {
+  start(st) { const H = g4NdSpot(), P = G4M.pois; const C = makeCar('pickup', H.x + 9, H.z + H.s * 4, 0, { col: 0xc8641a }); C.g4mis = true; C.g4lock = false; C.g4name = '«Бегемот»'; C.g4fuel = 1; st.C = C; st.t = 150; st.dest = P.light || P.makar; st.tt = 0; G4S.cars.push(C); g4Objective('🚚 Сядьте в «Бегемота» и довезите груз до маяка за 2:30', 0); },
+  tick(st, dt) {
+    const C = st.C; if (!C || C.burnt) { g4MisEnd(false, '«Бегемот» сгорел'); return; } if (VEH.in === C) { st.t -= dt; g4Goal(st.dest.x, st.dest.z); if ((st.tt -= dt) < 0) { st.tt = 1; g4Objective(`🚚 До маяка: ${Math.ceil(st.t)} с`, 0); } }
+    if (st.t <= 0) { g4MisEnd(false, 'Время вышло'); return; } if (VEH.in === C && Math.hypot(C.x - st.dest.x, C.z - st.dest.z) < 14) g4MisEnd(true); },
+  end(st) {} };
+/* ---------- заметки в телефоне: Никодим как собеседник ---------- */
+G4_CALL_LINES.nikodim = { hi: ['Мастерская. Слушаю.', 'Никодим. Что у вас сломалось?'], how: ['Работаю. Всё остальное подождёт.', 'Руки заняты — голова свободна. Нормально.'], come: ['Минуту. Только гайку докручу.', 'Еду. Не трогай ничего горячего.'], gone: ['Под капотом. Перезвоню.'] };
+/* ===================== ГЛАВА 4 · ОБНОВЛЕНИЕ ИНТЕРФЕЙСА =====================
+   Цвет героя на всём интерфейсе (миникарта, телефон, магазины, кнопки), стеклянные панели,
+   шкалы здоровья/брони/фокуса с бликами и пульсом при низком здоровье, плашка района и погоды,
+   анимация денег (+/− всплывает над счётом), оформление выбора героя, телефона, подсказок и магазинов. */
+const G4UI = { col: '', cash: null, loc: null, wx: null, bars: null, lastD: '', lowT: 0 };
+{ const css = document.createElement('style'); css.textContent = `
+body.g4{--g4c:#ff5ab4}
+body.g4 #g4Mini{border:2px solid var(--g4c);border-radius:18px;box-shadow:0 0 0 3px rgba(0,0,0,.5),0 0 20px color-mix(in srgb,var(--g4c) 55%,transparent),0 6px 18px rgba(0,0,0,.6)}
+body.g4 #g4Bars{top:calc(144px + env(safe-area-inset-top,0px));width:128px;gap:4px}
+body.g4 #g4Bars i{height:9px;border-radius:5px;background:rgba(6,8,14,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 2px 6px rgba(0,0,0,.4);position:relative}
+body.g4 #g4Bars b{border-radius:5px;transition:width .35s}body.g4 #g4Bars b::after{content:'';position:absolute;left:1px;right:1px;top:1px;height:38%;border-radius:4px;background:rgba(255,255,255,.3)}
+body.g4 #g4Bars.low .hp{animation:g4lowhp .6s infinite}@keyframes g4lowhp{50%{box-shadow:0 0 12px #ff2a2a,inset 0 0 0 1px #ff6a6a}}
+body.g4 #g4Loc{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(158px + env(safe-area-inset-top,0px));max-width:150px;padding:3px 9px;border-radius:10px;background:rgba(10,12,22,.62);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);border-left:3px solid var(--g4c);font:800 10.5px var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+body.g4 #g4TR .clock{font:800 12px var(--ui);padding:2px 9px;border-radius:10px;background:rgba(10,12,22,.55);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16)}
+body.g4 #g4TR .wx{font:700 10.5px var(--ui);opacity:.85;margin-top:1px}
+body.g4 #g4TR .money{text-shadow:0 0 14px rgba(120,255,140,.55),0 2px 0 rgba(0,0,0,.6);transition:transform .25s}body.g4 #g4TR .money.bump{transform:scale(1.18)}
+body.g4 #g4TR .money .pop{font-size:16px;transition:opacity .6s,transform .6s}body.g4 #g4TR .money .pop.on{opacity:1;transform:translateY(-4px)}
+body.g4 #g4TR .stars{filter:drop-shadow(0 0 6px rgba(255,200,60,.8))}body.g4 #g4TR .heat span{backdrop-filter:blur(4px)}
+body.g4 #g4PhoneB,body.g4 #g4FocusB{border-color:rgba(255,255,255,.7);box-shadow:0 0 14px color-mix(in srgb,var(--g4c) 50%,transparent),0 3px 10px rgba(0,0,0,.45)}
+body.g4 #g4PhoneB{background:linear-gradient(160deg,var(--g4c),#4a1a9a)}
+body.g4 #g4Prompt{background:rgba(10,12,22,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+body.g4 #g4Note .n{border-radius:12px;background:rgba(10,12,22,.78);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-left:4px solid var(--g4c)}
+body.g4 .toast{border-radius:12px!important;backdrop-filter:blur(8px)}
+body.g4 #g4Phone{border:3px solid color-mix(in srgb,var(--g4c) 55%,#2a2a30);background:linear-gradient(170deg,color-mix(in srgb,var(--g4c) 22%,#14102a),#080814 62%);backdrop-filter:blur(14px);box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 26px color-mix(in srgb,var(--g4c) 40%,transparent),inset 0 0 0 2px rgba(255,255,255,.08)}
+body.g4 #g4Phone .home span{width:46px;height:46px;border-radius:15px;background:linear-gradient(150deg,color-mix(in srgb,var(--g4c) 55%,#fff 10%),rgba(40,20,90,.9));border:1px solid rgba(255,255,255,.3);box-shadow:0 3px 8px rgba(0,0,0,.4);transition:transform .15s}
+body.g4 #g4Phone .home button:active span{transform:scale(.9)}body.g4 #g4Phone .home{gap:10px 6px}
+body.g4 #g4Phone .ab .it{border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}body.g4 #g4Phone .ab button.b{background:linear-gradient(160deg,var(--g4c),#6a2ad0);border-radius:11px}
+body.g4 #g4Phone .ah{border-bottom:1px solid color-mix(in srgb,var(--g4c) 40%,transparent)}
+body.g4 #g4ShopUI{border:2px solid color-mix(in srgb,var(--g4c) 70%,#fff 10%);background:linear-gradient(170deg,color-mix(in srgb,var(--g4c) 20%,#160e24),rgba(8,8,18,.97));backdrop-filter:blur(10px);box-shadow:0 12px 50px rgba(0,0,0,.65),0 0 28px color-mix(in srgb,var(--g4c) 35%,transparent)}
+body.g4 #g4ShopUI .hd b{color:var(--g4c);text-shadow:0 0 12px color-mix(in srgb,var(--g4c) 50%,transparent)}
+body.g4 #g4ShopUI .it button{transition:transform .12s,background .12s}body.g4 #g4ShopUI .it button:not(:disabled):active{transform:scale(.97);background:color-mix(in srgb,var(--g4c) 30%,transparent)}
+body.g4 #g4ShopUI .cl{background:rgba(255,255,255,.1);border-radius:12px}
+#g4Sel .cc{position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s;backdrop-filter:blur(6px)}#g4Sel .cc:active{transform:scale(.97)}
+#g4Sel .cc::before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:var(--cc)}
+#g4Sel .cc b{font-size:22px;letter-spacing:.02em}#g4Sel .cc em{display:block;padding:4px 7px;border-radius:7px;background:rgba(255,255,255,.07)}
+#g4Sel .cards{gap:min(2vw,14px)!important;flex-wrap:nowrap}#g4Sel .cc{width:min(22.5vw,210px)!important}
+#g4Sel .lg{text-shadow:0 0 22px var(--g4c,rgba(255,90,180,.9))}
+@media (max-height:430px){body.g4 #g4Loc{top:calc(156px + env(safe-area-inset-top,0px))}}`; document.head.appendChild(css); }
+const G4_WXI = { clear: '☀️ ясно', clouds: '☁️ облачно', rain: '🌧 дождь', storm: '⛈ гроза' };
+function g4UiEnsure() {
+  const H = G4H && G4H.el; if (!H) return false;
+  if (!G4UI.loc) { const d = document.createElement('div'); d.id = 'g4Loc'; H.appendChild(d); G4UI.loc = d; }
+  if (!G4UI.wx) { const tr = H.querySelector('#g4TR'), clock = tr && tr.querySelector('.clock'); if (tr && clock) { const d = document.createElement('div'); d.className = 'wx'; clock.after(d); G4UI.wx = d; } }
+  if (!G4UI.bars) G4UI.bars = H.querySelector('#g4Bars');
+  return true;
+}
+function g4UiTick(dt) {
+  if (!G4.playing || !G4.S || !g4UiEnsure()) return;
+  const C = G4_CHARS[G4.char]; if (C && G4UI.col !== C.col) { G4UI.col = C.col; document.body.style.setProperty('--g4c', C.col); document.documentElement.style.setProperty('--g4c', C.col); }
+  // район и погода
+  G4UI.lowT -= dt; if (G4UI.lowT <= 0) { G4UI.lowT = 0.4;
+    const D = g4District(player.pos.x, player.pos.z).name, rd = G4H.road || ''; const t = `📍 ${D}${rd && rd !== D ? ' · ' + rd : ''}`; if (G4UI.loc && G4UI.loc.textContent !== t) G4UI.loc.textContent = t;
+    const nt = G4.tod >= 20 || G4.tod < 5.5, w = G4_WXI[G4.weather] || ''; const wt = `${nt && G4.weather === 'clear' ? '🌙 ясно' : w}`; if (G4UI.wx && G4UI.wx.textContent !== wt) G4UI.wx.textContent = wt;
+    if (G4UI.bars) G4UI.bars.classList.toggle('low', player.hp < 30 && !player.dead); }
+  // деньги: «подпрыгивание» счёта при изменении
+  const moneyEl = G4H.el.querySelector('#g4TR .money'), cash = G4H.cash0;
+  if (G4UI.cash === null) G4UI.cash = cash;
+  if (cash !== G4UI.cash && moneyEl) { G4UI.cash = cash; moneyEl.classList.add('bump'); setTimeout(() => moneyEl.classList.remove('bump'), 260); }
+  g4NdLook();
+}
+function g4UiOff() { G4UI.cash = null; G4UI.col = ''; if (G4UI.loc) G4UI.loc.textContent = ''; }
 /* ----- the final screen of location 3 ----- */
 const D3_END = { pay: ['Новый должник', 'заплатили собой'], burn: ['Чистый лист', 'сожгли гроссбух'], law: ['Счёт закрыт', 'встречный иск'], '': ['Долг', '—'] };
 function d3Finish() {
